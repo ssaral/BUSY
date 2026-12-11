@@ -1,0 +1,55 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+out/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# Tauri / Rust
+target/
+
+# Expo / React Native
+.expo/
+android/app/build/
+ios/Pods/
+
+# Environment and secrets. NEVER commit these.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+gsp-credentials*
+
+# Real customer or business data. NEVER commit these.
+# Only anonymized fixtures may be committed (see fixtures/README.md).
+fixtures/private/
+*.tally-backup
+*.900
+customer-data/
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Personal Claude Code settings (shared settings in .claude/ ARE committed)
+.claude/settings.local.json
+CLAUDE.local.md
