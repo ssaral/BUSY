@@ -1,0 +1,28 @@
+{
+  "name": "@distro/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Cloud API. Authenticates, authorises, validates with the engine, stores and audits.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@distro/core": "workspace:*",
+    "@distro/db": "workspace:*",
+    "@distro/integrations": "workspace:*",
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/rate-limit": "^11.3.1",
+    "fastify": "^5.12.10",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/node": "^24.19.5",
+    "vitest": "^5.1.2"
+  }
+}

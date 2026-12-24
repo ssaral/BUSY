@@ -62,12 +62,12 @@ These are deliberately left open until the stage that needs them, so they are ma
 
 | Decision                                             | Proposed default                                           | Decide in     |
 | ---------------------------------------------------- | ---------------------------------------------------------- | ------------- |
-| XML library for Tally/BUSY                           | fast-xml-parser                                            | S3.01         |
-| API framework                                        | Fastify + Zod                                              | S4.01         |
-| Database access                                      | Drizzle ORM or Kysely, SQL migrations                      | S4.01         |
+| XML library for Tally/BUSY                           | fast-xml-parser                                            | Decided: ADR 0011 |
+| API framework                                        | Fastify + Zod                                              | Decided: ADR 0012 |
+| Database access                                      | Drizzle ORM or Kysely, SQL migrations                      | Decided: ADR 0012 |
 | Auth approach (passwords, OTP, sessions vs tokens)   | Phone/email OTP + server sessions; device tokens for apps  | S4.06         |
 | Hosting and managed Postgres (India region)          | AWS Mumbai or GCP Mumbai, managed Postgres                 | S4.12         |
-| UI stack                                             | React + Vite + TanStack Router/Query                       | S5.01         |
+| UI stack                                             | React + Vite + TanStack Router/Query                       | Decided: ADR 0013 |
 | Sync: build vs adopt (PowerSync, ElectricSQL, other) | Evaluate both; build only if neither fits accounting rules | S6.01         |
 | GSP / ASP partner for e-invoice, e-way bill, returns | Compare 2 to 3 providers on price, API quality, sandbox    | S9.01         |
 | Product name                                         | Not BUSY (competitor's trademark)                          | S0.07 (human) |

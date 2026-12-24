@@ -65,6 +65,8 @@ Each has a decision record in `decisions/`.
 | Tally via XML/HTTP through the desktop app; BUSY via XML files | Tally runs on the customer's PC; BUSY has no open API   | 0008 |
 | PostgreSQL on the server, SQLite on devices                    | Strong consistency centrally; reliable local storage    | 0009 |
 | Stock valued by moving average or FIFO, across godowns         | Transfers never change value; stable profit per invoice | 0010 |
+| Fastify, Zod and plain SQL; PGlite in tests                   | The database enforces rules; tests run real PostgreSQL  | 0012 |
+| React, Vite and TanStack, with our own components             | Keyboard-first entry; reusable in the desktop app       | 0013 |
 
 ## How a sales invoice flows (target design)
 
