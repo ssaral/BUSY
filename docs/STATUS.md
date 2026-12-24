@@ -5,7 +5,7 @@
 ## Now
 
 - **Current stage:** Stage 1, Accounting engine (`docs/stages/STAGE-01-accounting-engine.md`)
-- **Next task:** `S1.06` Ledgers
+- **Next task:** `S1.07` Company settings
 - **Milestone in progress:** M1, engine proven
 - **Git mode:** local (no GitHub remote yet; the pre-commit hook stands in for CI). When the owner provides the repository, follow `docs/runbooks/connect-github.md` and change this to `PR`.
 - **Handoff:** packaged 2026-12-24. If `S0.14` is not ticked, the first session on a new machine must follow `HANDOFF.md` section 5.
@@ -28,6 +28,11 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 |      |      |     |       |
 
 ## Log
+
+### 2026-12-24 Ledgers [S1.06]
+
+- Ledgers with party GST details, credit terms, opening balances and tax or round-off purposes; GSTIN checksum.
+- CA review needed: state code list and UTGST flags (GST-ID-02).
 
 ### 2026-12-24 Account groups [S1.05]
 
