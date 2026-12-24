@@ -5,7 +5,7 @@
 ## Now
 
 - **Current stage:** Stage 1, Accounting engine (`docs/stages/STAGE-01-accounting-engine.md`), all coding done, waiting for the CA; Stage 2 started at the owner's request
-- **Next task:** `S2.15` Stock property tests
+- **Next task:** `S2.16` Sample distributor's stock
 - **Milestone in progress:** M1, engine proven
 - **Git mode:** local (no GitHub remote yet; the pre-commit hook stands in for CI). When the owner provides the repository, follow `docs/runbooks/connect-github.md` and change this to `PR`.
 - **Handoff:** packaged 2026-12-24. If `S0.14` is not ticked, the first session on a new machine must follow `HANDOFF.md` section 5.
@@ -28,6 +28,10 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 |      |      |     |       |
 
 ## Log
+
+### 2026-12-24 Property tests for stock [S2.15]
+
+- 1,000 random cases each: transfers net to zero, godowns add up to the item, no negative values, every paisa of cost accounted for.
 
 ### 2026-12-24 Gross profit [S2.14]
 
