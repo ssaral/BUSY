@@ -28,6 +28,8 @@ export interface ReportKind {
   readonly needs?: "ledger" | "item";
   /** Shown as on the last day of the period, not over it. */
   readonly asOn?: boolean;
+  /** Counts days, so a period that ends in the future is cut off at today. */
+  readonly countsDays?: boolean;
   readonly request?: Partial<ReportRequest>;
   readonly report: ReportName;
 }
@@ -39,12 +41,36 @@ export const REPORTS = {
   ledger: { name: "Ledger", section: "Accounts", report: "ledger", needs: "ledger" },
   cashBook: { name: "Cash Book", section: "Accounts", report: "cashBook" },
   bankBook: { name: "Bank Book", section: "Accounts", report: "bankBook" },
-  receivables: { name: "Receivables", section: "Outstanding", report: "outstanding", asOn: true },
-  payables: { name: "Payables", section: "Outstanding", report: "outstanding", asOn: true },
-  ageing: { name: "Ageing", section: "Outstanding", report: "outstanding", asOn: true },
+  receivables: {
+    name: "Receivables",
+    section: "Outstanding",
+    report: "outstanding",
+    asOn: true,
+    countsDays: true,
+  },
+  payables: {
+    name: "Payables",
+    section: "Outstanding",
+    report: "outstanding",
+    asOn: true,
+    countsDays: true,
+  },
+  ageing: {
+    name: "Ageing",
+    section: "Outstanding",
+    report: "outstanding",
+    asOn: true,
+    countsDays: true,
+  },
   stockSummary: { name: "Stock Summary", section: "Stock", report: "stockSummary" },
   godownStock: { name: "Godown Stock", section: "Stock", report: "godownStock", asOn: true },
-  batchStock: { name: "Batches and Expiry", section: "Stock", report: "batchStock", asOn: true },
+  batchStock: {
+    name: "Batches and Expiry",
+    section: "Stock",
+    report: "batchStock",
+    asOn: true,
+    countsDays: true,
+  },
   movementAnalysis: {
     name: "Item Movements",
     section: "Stock",

@@ -102,7 +102,7 @@ table.lines td.wide {
   min-width: 14rem;
 }
 .table-box {
-  max-height: calc(100vh - 13rem);
+  max-height: calc(100vh - 15rem);
   overflow: auto;
   border: 1px solid var(--line);
   background: var(--surface);

@@ -646,11 +646,12 @@ function blank(
 ): Record<string, unknown> {
   const { masters, today } = w;
   const common = { id: ids.next(), name };
+  const simple = [...masters.units.values()].filter((u) => u.kind === "simple");
   const starts: Record<MasterKind, object> = {
     ledger: { billWise: false },
     group: { parentId: null, nature: "Assets", affectsGrossProfit: false },
     item: {
-      baseUnitId: [...masters.units.values()].find((u) => u.kind === "simple")?.id,
+      baseUnitId: (simple.find((u) => u.uqc === "PCS") ?? simple[0])?.id,
       taxRates: [
         {
           from: masters.company.booksBeginOn,

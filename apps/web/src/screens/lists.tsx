@@ -48,15 +48,16 @@ export function ReportScreen({
   const kind: ReportKind = REPORTS[name];
   const subject = kind.needs === "ledger" ? ledger : kind.needs === "item" ? item : undefined;
   const ready = kind.needs === undefined || subject !== undefined;
-  const { period } = w;
+  const { period, today } = w;
   const request = useMemo(
     (): ReportRequest => ({
       ...period,
+      ...(kind.countsDays && period.from <= today && today < period.to ? { to: today } : {}),
       ...kind.request,
       ...(kind.needs === "ledger" && ledger ? { ledgerId: ledger } : {}),
       ...(kind.needs === "item" && item ? { itemId: item } : {}),
     }),
-    [period, kind, ledger, item],
+    [period, today, kind, ledger, item],
   );
   const query = useQuery({
     queryKey: ["figures", "report", kind.report, request],

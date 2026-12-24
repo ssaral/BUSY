@@ -1,4 +1,5 @@
 import { type AnyDocument, DOCUMENT_TYPES, PERMISSIONS } from "@distro/api";
+import { dateOnly, formatDate } from "@distro/core";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { menuFor } from "./menu.ts";
@@ -204,6 +205,12 @@ describe("reports", () => {
     // Escape goes back the way it came.
     await user.keyboard("{Escape}");
     await screen.findByRole("heading", { name: /^Ledger: Gupta Kirana/ });
+  });
+
+  it("count days overdue up to today, not to the end of a year that is still running", async () => {
+    showBooks(running, "/report/receivables");
+    const heading = await screen.findByRole("heading", { name: /^Receivables, as on/ });
+    expect(heading.textContent).toBe(`Receivables, as on ${formatDate(dateOnly("2026-12-24"))}`);
   });
 
   it("have columns that add up to the totals shown", async () => {
