@@ -1,3 +1,5 @@
+export * from "./tally/client.ts";
+export * from "./tally/export.ts";
 export * from "./tally/external-ids.ts";
 export * from "./tally/import.ts";
 export type { ImportedMasters } from "./tally/import-masters.ts";
