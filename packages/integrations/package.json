@@ -1,0 +1,22 @@
+{
+  "name": "@distro/integrations",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tally and BUSY translators. Pure: XML text in, domain objects out, and the reverse.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@distro/core": "workspace:*",
+    "fast-xml-parser": "^5.12.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "vitest": "^5.1.2"
+  }
+}

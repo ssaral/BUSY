@@ -1,0 +1,24 @@
+{
+  "name": "@distro/db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "PostgreSQL schema, migrations and data access.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@distro/core": "workspace:*",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "vitest": "^5.1.2"
+  }
+}
