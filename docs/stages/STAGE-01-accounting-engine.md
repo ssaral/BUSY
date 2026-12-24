@@ -15,7 +15,7 @@
 ### Value types
 
 - [x] **S1.01** Money as integer paise: parse, format with Indian grouping, add/subtract, rounding, allocation _(seeded in Stage 0; extend as needed)_
-- [ ] **S1.02** Quantity (fixed scale, 3 decimals) and Rate types; `amount = quantity x rate` rounded to paise via BigInt; discount percentage helpers
+- [x] **S1.02** Quantity (fixed scale, 3 decimals) and Rate types; `amount = quantity x rate` rounded to paise via BigInt; discount percentage helpers
 - [ ] **S1.03** IDs: UUIDv7 generator behind an injectable interface; `Clock` interface for "now" so tests are deterministic
 - [ ] **S1.04** Dates: date-only type (no time zones), Indian financial year (1 April to 31 March), FY labels like `2026-27` and short form `26-27`, period helpers (month, quarter, FY)
 
