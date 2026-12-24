@@ -24,7 +24,7 @@
 
 - [x] **S2.06** Item lines on Sales, Purchase, Credit Note, Debit Note: item, godown, batch, quantity, unit, rate, discount, taxable value, GST per line; ledger lines are derived from item lines (sales/purchase ledger, tax ledgers, party), so accounts and stock cannot disagree
 - [x] **S2.07** Stock-only vouchers: Stock Journal (transfer between godowns, and adjustments), Physical Stock (count, generates the difference), Delivery Note and Receipt Note (goods moved before invoicing)
-- [ ] **S2.08** Stock movements: every inventory effect is a movement record (item, godown, batch, quantity in or out, value, source voucher and version); stock balances are always computed from movements, never stored as an editable number
+- [x] **S2.08** Stock movements: every inventory effect is a movement record (item, godown, batch, quantity in or out, value, source voucher and version); stock balances are always computed from movements, never stored as an editable number
 - [ ] **S2.09** Negative stock: allowed but flagged (offline devices can oversell; see `decisions/0005`); report lists every item, godown and batch that went negative, and when
 
 ### Pricing and orders
