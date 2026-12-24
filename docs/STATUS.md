@@ -29,6 +29,11 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 
 ## Log
 
+### 2026-12-24 Engine design written [engine]
+
+- Added `docs/ENGINE.md` and a review note for the owner in `docs/reviews/2026-12-24-build-session.md`.
+- Scope agreed with the owner: Stages 1 to 5 first; desktop and mobile later.
+
 ### 2026-12-24 Handoff verified on the owner's server [S0.14]
 
 - Linux x86_64, Node 24.24.0, pnpm 12.29.0. `scripts/setup.sh` passes and all 46 tests pass.
