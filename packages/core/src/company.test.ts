@@ -23,6 +23,14 @@ describe("company settings", () => {
     expect(validateCompany({ ...withoutGstin, registrationType: "unregistered" }).ok).toBe(true);
   });
 
+  it("takes only a small picture as the logo", () => {
+    const logo = (kind: string, size = 8) =>
+      codes({ logo: `data:${kind};base64,${"A".repeat(size)}` });
+    expect([logo("image/png"), logo("image/jpeg")]).toEqual([[], []]);
+    expect(logo("image/svg+xml")).toEqual(["LOGO_INVALID"]);
+    expect(logo("image/png", 200_001)).toEqual(["LOGO_INVALID"]);
+  });
+
   it("lists financial years from the first set of books to today", () => {
     const company = { ...testCompany, booksBeginOn: dateOnly("2025-10-01") };
     expect(financialYearsOf(company, dateOnly("2027-04-02"))).toEqual([2025, 2026, 2027]);

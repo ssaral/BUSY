@@ -202,11 +202,22 @@ describe("a month of work", () => {
     const pending = await books.company.report("pendingOrders", { ...june, type: "salesOrder" });
     expect(pending).toMatchObject([{ orderId, ordered: 10_000, pending: 6_000 }]);
 
+    // The rest of the order, and the delivered goods, are offered for the next bill.
+    const unbilled = (type: "salesOrder" | "deliveryNote") =>
+      books.company.report("unbilled", { ...june, type, ledgerId: books.ids.customer });
+    expect(await unbilled("salesOrder")).toMatchObject([
+      { documentId: orderId, lines: [{ quantity: 6_000, rate: 800_000, source }] },
+    ]);
+    expect(await unbilled("deliveryNote")).toMatchObject([
+      { documentId: noteId, lines: [{ quantity: 4_000 }] },
+    ]);
+
     const fromNote = { documentId: noteId, lineId: "1", kind: "note" };
     const bill = (units: number) =>
       invoice("sales", "2026-06-13", [goods(units, 80, { source: fromNote })]);
     expect(await reasons(post(bill(5)))).toEqual(["SOURCE_EXCEEDED"]);
     const billed = await post(bill(4));
+    expect(await unbilled("deliveryNote")).toEqual([]);
     // The note moved the goods, so the invoice does not move them again.
     const moves = await books.company.report("movementAnalysis", {
       ...june,

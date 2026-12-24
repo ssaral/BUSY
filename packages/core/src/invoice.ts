@@ -61,6 +61,8 @@ export interface InvoiceInput {
   readonly reverseCharge?: boolean;
   /** Where the goods are delivered, when not at the buyer's own state. */
   readonly deliveryStateCode?: string;
+  /** Printed on the invoice when goods go somewhere other than the buyer's address. */
+  readonly deliveryAddress?: string;
   /** Goods go to someone else on the buyer's instruction ("bill to, ship to"). */
   readonly deliveredToThirdParty?: boolean;
   /** Total on the supplier's own bill. The small difference goes to round-off. */
