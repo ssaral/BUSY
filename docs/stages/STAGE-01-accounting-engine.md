@@ -21,7 +21,7 @@
 
 ### Masters
 
-- [ ] **S1.05** Account groups: the default group tree, mirroring TallyPrime's predefined groups one-to-one so Tally mapping is trivial (15 primary groups and their standard sub-groups; verify the exact list against TallyPrime). Each group has a nature: Assets, Liabilities, Income, Expenses; and whether it affects gross profit
+- [x] **S1.05** Account groups: the default group tree, mirroring TallyPrime's predefined groups one-to-one so Tally mapping is trivial (15 primary groups and their standard sub-groups; verify the exact list against TallyPrime). Each group has a nature: Assets, Liabilities, Income, Expenses; and whether it affects gross profit
 - [ ] **S1.06** Ledgers: name, alias, group, opening balance with side, bill-wise flag, credit period and limit; party details (GSTIN with checksum validation, state code, registration type: regular, composition, unregistered, consumer; address; PAN); tax ledgers (CGST, SGST/UTGST, IGST, cess, round-off)
 - [ ] **S1.07** Company settings: legal name, GSTIN, state, FY start, books-beginning date, base currency INR, feature flags (bill-wise, multiple godowns, batches)
 
