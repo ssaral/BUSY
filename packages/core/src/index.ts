@@ -8,6 +8,7 @@ export * from "./dates.ts";
 export * from "./financial-statements.ts";
 export * from "./fixed-decimal.ts";
 export * from "./godowns.ts";
+export * from "./gross-profit.ts";
 export * from "./groups.ts";
 export * from "./gst.ts";
 export * from "./gst-states.ts";
