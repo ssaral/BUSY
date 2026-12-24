@@ -1,3 +1,4 @@
+export * from "./bills.ts";
 export * from "./company.ts";
 export * from "./dates.ts";
 export * from "./fixed-decimal.ts";
@@ -11,4 +12,5 @@ export * from "./money.ts";
 export * from "./names.ts";
 export * from "./quantity.ts";
 export * from "./result.ts";
+export * from "./voucher.ts";
 export * from "./voucher-balance.ts";
