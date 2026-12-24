@@ -79,4 +79,17 @@ describe("trialBalance", () => {
     const sales = allLedgerRows(report.groups).find((r) => r.ledgerId === "sales");
     expect(sales?.balances).toEqual({ opening: -9_000, debit: 0, credit: 0, closing: -9_000 });
   });
+
+  it("uses the stock the books began with when a company starts mid-year", () => {
+    // Found by a property test: stock on 1 April reads as zero because there were no books yet.
+    const company = { ...testCompany, booksBeginOn: dateOnly("2026-10-01") };
+    const year = financialYearPeriod(2026);
+    const startedLate: Books = { ...books, company, vouchers: [] };
+    const report = trialBalance(startedLate, activityFromVouchers(startedLate, year), year, {
+      ...stock,
+      yearStart: paise(0),
+    });
+    expect(report.openingStock).toBe(10_000);
+    expect(report.totalDebit).toBe(report.totalCredit);
+  });
 });

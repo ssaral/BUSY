@@ -8,6 +8,7 @@ import {
   type GroupRow,
   profitBroughtForward,
   type StockValues,
+  stockFromBooksBegin,
   trialBalance,
 } from "./trial-balance.ts";
 
@@ -39,8 +40,9 @@ export function profitAndLoss(
   books: Books,
   activity: ActivityByLedger,
   period: Period,
-  stock: StockValues,
+  stockValues: StockValues,
 ): ProfitAndLoss {
+  const stock = stockFromBooksBegin(books, period, stockValues);
   const rows = balancesByGroup(books, activity, period);
   const pick = (nature: "Income" | "Expenses", trading: boolean) =>
     rows.filter((r) => r.group.nature === nature && r.group.affectsGrossProfit === trading);
@@ -90,8 +92,9 @@ export function balanceSheet(
   books: Books,
   activity: ActivityByLedger,
   period: Period,
-  stock: StockValues,
+  stockValues: StockValues,
 ): BalanceSheet {
+  const stock = stockFromBooksBegin(books, period, stockValues);
   const trial = trialBalance(books, activity, period, stock);
   const liabilities = trial.groups.filter((g) => g.group.nature === "Liabilities");
   const assets = trial.groups.filter((g) => g.group.nature === "Assets");
