@@ -4,8 +4,8 @@
 
 ## Now
 
-- **Current stage:** Stage 1, Accounting engine (`docs/stages/STAGE-01-accounting-engine.md`)
-- **Next task:** `S1.19a` Sample distributor
+- **Current stage:** Stage 1, Accounting engine (`docs/stages/STAGE-01-accounting-engine.md`), all coding done, waiting for the CA; Stage 2 started at the owner's request
+- **Next task:** `S2.01` Units of measure
 - **Milestone in progress:** M1, engine proven
 - **Git mode:** local (no GitHub remote yet; the pre-commit hook stands in for CI). When the owner provides the repository, follow `docs/runbooks/connect-github.md` and change this to `PR`.
 - **Handoff:** packaged 2026-12-24. If `S0.14` is not ticked, the first session on a new machine must follow `HANDOFF.md` section 5.
@@ -16,7 +16,7 @@
 | -------------- | --------------------------------------------------------------------------- | -------------------- |
 | S0.07, S0.08   | Owner: provide the GitHub repository (not needed yet), then protect `main`  | Nothing yet          |
 | S0.09, S0.10   | Owner: decide public or private before pushing; choose a product name       | Nothing yet          |
-| S0.11          | Owner: find a CA reviewer                                                   | Stage 1 exit (S1.20) |
+| S0.11          | Owner: find a CA reviewer                                                   | Stage 1 exit (S1.19b, S1.20) |
 | S0.12, S3.02   | Owner: anonymized Tally exports from a pilot distributor                    | Stage 3              |
 
 ## Sign-offs
@@ -28,6 +28,11 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 |      |      |     |       |
 
 ## Log
+
+### 2026-12-24 Sample distributor [S1.19a]
+
+- One month of vouchers with trial balance, P&L, balance sheet and outstanding worked out by hand; the engine matches to the paisa.
+- Split S1.19: S1.19b is the CA's check of those figures.
 
 ### 2026-12-24 Property tests for reports [S1.18]
 

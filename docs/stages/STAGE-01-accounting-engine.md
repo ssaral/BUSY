@@ -44,7 +44,8 @@
 ### Proof
 
 - [x] **S1.18** Property tests: for thousands of random valid voucher sets, the trial balance always balances; altering then reverting a voucher leaves reports unchanged; cancelling a voucher removes exactly its effect
-- [ ] **S1.19** A hand-built "sample distributor" fixture (one month: capital, purchases, sales with GST, receipts, payments, expenses) with expected reports written out by hand and checked by the CA
+- [x] **S1.19a** A hand-built "sample distributor" fixture (one month: capital, purchases, sales with GST, receipts, payments, expenses) with expected reports written out by hand (`fixtures/sample-distributor/README.md`)
+- [ ] **S1.19b** (human) The CA checks the sample distributor's hand-worked reports
 - [ ] **S1.20** (human) CA reviews the GST calculation examples and the sample distributor's reports
 
 ## Exit criteria

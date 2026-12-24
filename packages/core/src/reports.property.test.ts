@@ -2,7 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { activityFromVouchers } from "./activity.ts";
 import type { Books } from "./books.ts";
-import { addDays, dateOnly, financialYearPeriod, type Period } from "./dates.ts";
+import { addDays, financialYearPeriod, type Period } from "./dates.ts";
 import { balanceSheet, profitAndLoss } from "./financial-statements.ts";
 import { ledgerStatement } from "./ledger-statement.ts";
 import type { Ledger } from "./ledgers.ts";
