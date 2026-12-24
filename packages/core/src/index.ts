@@ -11,6 +11,7 @@ export * from "./ledgers.ts";
 export * from "./money.ts";
 export * from "./names.ts";
 export * from "./number-series.ts";
+export * from "./outstanding.ts";
 export * from "./quantity.ts";
 export * from "./result.ts";
 export * from "./voucher.ts";

@@ -32,7 +32,7 @@
 - [x] **S1.10** Voucher lifecycle: `draft -> provisional -> posted -> cancelled`. Alteration creates a new version that supersedes the old; the old version stays readable. Cancellation keeps the number. Pure functions that return new values, never mutate
 - [x] **S1.11** Number series: per voucher type, per device prefix, per FY, consecutive, with the GST length limit (16 characters for tax invoices; verify in `compliance/gst.md`). Pure: takes last-used number, returns next
 - [x] **S1.12** GST calculation: place of supply (intra-state = CGST + SGST/UTGST, inter-state = IGST), rate per line in basis points, tax computed per line, invoice round-off to the nearest rupee posted to a round-off ledger, reverse charge flag, exempt/nil/non-GST supplies, unregistered buyers. **Every rounding and threshold rule must cite its source in `compliance/gst.md`.**
-- [ ] **S1.13** Bill-wise outstanding: allocation types New Ref, Agst Ref, Advance, On Account; due date from credit period; party outstanding and ageing buckets (0-30, 31-60, 61-90, 90+ days, configurable)
+- [x] **S1.13** Bill-wise outstanding: allocation types New Ref, Agst Ref, Advance, On Account; due date from credit period; party outstanding and ageing buckets (0-30, 31-60, 61-90, 90+ days, configurable)
 
 ### Reports (pure functions over posted vouchers)
 
