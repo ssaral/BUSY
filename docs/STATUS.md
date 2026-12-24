@@ -5,7 +5,7 @@
 ## Now
 
 - **Current stage:** Stage 1, Accounting engine (`docs/stages/STAGE-01-accounting-engine.md`)
-- **Next task:** `S1.18` Property tests
+- **Next task:** `S1.19a` Sample distributor
 - **Milestone in progress:** M1, engine proven
 - **Git mode:** local (no GitHub remote yet; the pre-commit hook stands in for CI). When the owner provides the repository, follow `docs/runbooks/connect-github.md` and change this to `PR`.
 - **Handoff:** packaged 2026-12-24. If `S0.14` is not ticked, the first session on a new machine must follow `HANDOFF.md` section 5.
@@ -28,6 +28,11 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 |      |      |     |       |
 
 ## Log
+
+### 2026-12-24 Property tests for reports [S1.18]
+
+- 1,000 random sets of valid vouchers each: trial balance and balance sheet always balance, alter-and-revert changes nothing, cancelling removes one voucher's effect.
+- Found and fixed a real bug: a company starting its books mid-year showed the wrong opening stock in its first year.
 
 ### 2026-12-24 Cash book and bank book [S1.17]
 

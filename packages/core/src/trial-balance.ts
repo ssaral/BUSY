@@ -65,6 +65,19 @@ export const NO_STOCK: StockValues = {
   periodEnd: ZERO,
 };
 
+/**
+ * Stock values with dates before the books began replaced by the value they began with. A company
+ * that starts mid-year has no books, and so no stock value, on 1 April of its first year.
+ */
+export function stockFromBooksBegin(books: Books, period: Period, stock: StockValues): StockValues {
+  const { booksBeginOn } = books.company;
+  return {
+    ...stock,
+    yearStart: yearStartOf(period.from) <= booksBeginOn ? stock.booksBegin : stock.yearStart,
+    periodStart: period.from <= booksBeginOn ? stock.booksBegin : stock.periodStart,
+  };
+}
+
 const byName = (a: string, b: string) => (nameKey(a) < nameKey(b) ? -1 : 1);
 
 /** Every primary group with balances rolled up from ledgers, groups in creation order. */
@@ -149,8 +162,9 @@ export function trialBalance(
   books: Books,
   activity: ActivityByLedger,
   period: Period,
-  stock: StockValues = NO_STOCK,
+  stockValues: StockValues = NO_STOCK,
 ): TrialBalance {
+  const stock = stockFromBooksBegin(books, period, stockValues);
   const groups = balancesByGroup(books, activity, period);
   const broughtForward = profitBroughtForward(books, activity, period, stock);
   const openings = sum([...books.ledgers.values()].map(openingAmount));
