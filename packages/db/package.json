@@ -5,7 +5,9 @@
   "description": "PostgreSQL schema, migrations and data access.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts",
+    "./fixture": "./src/fixture.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

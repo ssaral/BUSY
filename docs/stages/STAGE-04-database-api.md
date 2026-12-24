@@ -13,14 +13,14 @@
 ## Checklist
 
 - [ ] **S4.01** ADR: API framework (proposed Fastify + Zod) and database access layer (proposed Drizzle or Kysely with SQL migrations)
-- [ ] **S4.02** `docker-compose.yml` for local Postgres; `.env.example`; scripts to migrate, seed and reset a dev database
-- [ ] **S4.03** Schema: organisations (tenants), companies, financial years, users, memberships, roles, devices; all masters from Stages 1 and 2; vouchers, voucher versions, ledger lines, item lines, stock movements; number series; external ID mappings; audit log
-- [ ] **S4.04** Append-only enforcement in the database: posted voucher rows cannot be updated or deleted by the application's database role (privileges plus triggers); alterations insert new versions
-- [ ] **S4.05** Tenant isolation with PostgreSQL row-level security on every tenant table; a test proves one tenant cannot read or write another's rows even with a crafted request
+- [x] **S4.02** `docker-compose.yml` for local Postgres; `.env.example`; scripts to migrate, seed and reset a dev database
+- [x] **S4.03** Schema: organisations (tenants), companies, financial years, users, memberships, roles, devices; all masters from Stages 1 and 2; vouchers, voucher versions, ledger lines, item lines, stock movements; number series; external ID mappings; audit log
+- [x] **S4.04** Append-only enforcement in the database: posted voucher rows cannot be updated or deleted by the application's database role (privileges plus triggers); alterations insert new versions
+- [x] **S4.05** Tenant isolation with PostgreSQL row-level security on every tenant table; a test proves one tenant cannot read or write another's rows even with a crafted request
 - [ ] **S4.06** ADR + implementation: authentication for users (proposed phone/email OTP plus password, server sessions) and devices (device tokens issued at registration)
 - [ ] **S4.07** Roles and permissions: Owner, Accountant, Operator, Salesperson, Auditor (read-only, for the CA). For example, a salesperson can create orders and receipts but not invoices, and cannot see purchase cost or margins
 - [ ] **S4.08** API endpoints: masters (create, alter, list, search), vouchers (create, post, alter, cancel), reports; every write validated by `@distro/core` before touching the database
-- [ ] **S4.09** Audit trail: every create, alter and cancel records who, which device, when, and the before and after versions; it cannot be switched off (MCA requirement; see `compliance/gst.md`)
+- [x] **S4.09** Audit trail: every create, alter and cancel records who, which device, when, and the before and after versions; it cannot be switched off (MCA requirement; see `compliance/gst.md`)
 - [ ] **S4.10** Integration tests against a real Postgres (CI service container): posting, alteration, cancellation, reports, permissions, tenant isolation
 - [ ] **S4.11** API contract: shared Zod schemas or a generated OpenAPI spec, with a typed client the apps will use
 - [ ] **S4.12** ADR: hosting (India region, managed Postgres). Daily backups plus point-in-time recovery; a written restore drill in `docs/runbooks/restore.md`, performed once
