@@ -5,7 +5,7 @@
 ## Now
 
 - **Current stage:** Stage 1, Accounting engine (`docs/stages/STAGE-01-accounting-engine.md`)
-- **Next task:** `S1.13` Bill-wise outstanding
+- **Next task:** `S1.10` Voucher lifecycle
 - **Milestone in progress:** M1, engine proven
 - **Git mode:** local (no GitHub remote yet; the pre-commit hook stands in for CI). When the owner provides the repository, follow `docs/runbooks/connect-github.md` and change this to `PR`.
 - **Handoff:** packaged 2026-12-24. If `S0.14` is not ticked, the first session on a new machine must follow `HANDOFF.md` section 5.
@@ -28,6 +28,11 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 |      |      |     |       |
 
 ## Log
+
+### 2026-12-24 Vouchers [S1.08, S1.09]
+
+- S1.08 and S1.09 share one branch because the type rules and the model are one validation.
+- Journals refuse cash and bank ledgers, as Tally does by default.
 
 ### 2026-12-24 GST calculation [S1.12]
 

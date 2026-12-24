@@ -27,8 +27,8 @@
 
 ### Vouchers
 
-- [ ] **S1.08** Voucher types: Sales, Purchase, Receipt, Payment, Journal, Contra, Credit Note, Debit Note, each with its validation rules (for example, Contra only between cash and bank ledgers; Receipt has a cash/bank debit)
-- [ ] **S1.09** Voucher model and validation: header (type, number, date, party, narration, reference), ledger lines; uses `checkBalanced` _(seeded)_ plus type-specific rules; returns all errors, not the first
+- [x] **S1.08** Voucher types: Sales, Purchase, Receipt, Payment, Journal, Contra, Credit Note, Debit Note, each with its validation rules (for example, Contra only between cash and bank ledgers; Receipt has a cash/bank debit)
+- [x] **S1.09** Voucher model and validation: header (type, number, date, party, narration, reference), ledger lines; uses `checkBalanced` _(seeded)_ plus type-specific rules; returns all errors, not the first
 - [ ] **S1.10** Voucher lifecycle: `draft -> provisional -> posted -> cancelled`. Alteration creates a new version that supersedes the old; the old version stays readable. Cancellation keeps the number. Pure functions that return new values, never mutate
 - [ ] **S1.11** Number series: per voucher type, per device prefix, per FY, consecutive, with the GST length limit (16 characters for tax invoices; verify in `compliance/gst.md`). Pure: takes last-used number, returns next
 - [x] **S1.12** GST calculation: place of supply (intra-state = CGST + SGST/UTGST, inter-state = IGST), rate per line in basis points, tax computed per line, invoice round-off to the nearest rupee posted to a round-off ledger, reverse charge flag, exempt/nil/non-GST supplies, unregistered buyers. **Every rounding and threshold rule must cite its source in `compliance/gst.md`.**
