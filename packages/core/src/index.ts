@@ -2,6 +2,7 @@ export * from "./company.ts";
 export * from "./dates.ts";
 export * from "./fixed-decimal.ts";
 export * from "./groups.ts";
+export * from "./gst.ts";
 export * from "./gst-states.ts";
 export * from "./gstin.ts";
 export * from "./ids.ts";

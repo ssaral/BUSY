@@ -53,7 +53,7 @@ export function compare(a: Paise, b: Paise): -1 | 0 | 1 {
 /**
  * Integer division rounding half away from zero (2.5 -> 3, -2.5 -> -3).
  * This is the single rounding rule used for money in packages/core.
- * TODO(S1.10): confirm GST rounding rules with the CA reviewer before relying on this for tax.
+ * GST rounding still needs the CA reviewer (GST-TAX-03, S1.20).
  */
 export function divideRoundHalfAwayFromZero(numerator: bigint, denominator: bigint): bigint {
   if (denominator === 0n) throw new RangeError("Division by zero");
