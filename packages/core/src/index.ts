@@ -21,6 +21,7 @@ export * from "./ledgers.ts";
 export * from "./masters.ts";
 export * from "./money.ts";
 export * from "./names.ts";
+export * from "./negative-stock.ts";
 export * from "./number-series.ts";
 export * from "./outstanding.ts";
 export * from "./quantity.ts";
