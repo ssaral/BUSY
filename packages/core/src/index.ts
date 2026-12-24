@@ -1,3 +1,4 @@
+export * from "./dates.ts";
 export * from "./fixed-decimal.ts";
 export * from "./ids.ts";
 export * from "./money.ts";
