@@ -10,6 +10,7 @@ export * from "./groups.ts";
 export * from "./gst.ts";
 export * from "./gst-states.ts";
 export * from "./gstin.ts";
+export * from "./hierarchy.ts";
 export * from "./ids.ts";
 export * from "./ledger-statement.ts";
 export * from "./ledgers.ts";
