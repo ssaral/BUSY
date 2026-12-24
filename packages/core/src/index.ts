@@ -1,3 +1,4 @@
+export * from "./company.ts";
 export * from "./dates.ts";
 export * from "./fixed-decimal.ts";
 export * from "./groups.ts";
