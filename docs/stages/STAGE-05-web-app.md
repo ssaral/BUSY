@@ -12,10 +12,10 @@
 
 ## Checklist
 
-- [ ] **S5.01** ADR: UI stack (proposed React + Vite + TanStack Router and Query) and component approach
+- [x] **S5.01** ADR: UI stack (proposed React + Vite + TanStack Router and Query) and component approach
 - [ ] **S5.02** App shell: login, organisation and company selection, financial year selection, top-level navigation (Gateway-style menu that works entirely by keyboard)
 - [ ] **S5.03** Keyboard system: documented shortcut map in `docs/ux/shortcuts.md` (follow Tally conventions where sensible so users feel at home, for example function keys for voucher types), Enter moves to the next field, Esc goes back, create a missing master inline from any lookup without leaving the voucher
-- [ ] **S5.04** Shared components in `packages/ui`: amount input (Indian grouping), quantity input, date input (accepts `11-12`, `11/12/26` and similar), searchable lookup with aliases, voucher line grid
+- [x] **S5.04** Shared components in `packages/ui`: amount input (Indian grouping), quantity input, date input (accepts `11-12`, `11/12/26` and similar), searchable lookup with aliases, voucher line grid
 - [ ] **S5.05** Masters screens: ledgers (with party GST details), groups, stock items, units, godowns, batches, price levels
 - [ ] **S5.06** Voucher entry: Sales and Purchase with item lines, godown and batch allocation, automatic GST, round-off; Receipt, Payment, Journal, Contra; Credit and Debit Notes; Sales and Purchase Orders; Stock Journal
 - [ ] **S5.07** Reports: day book, ledger, trial balance, P&L, balance sheet, stock summary, godown-wise, batch/expiry, outstanding and ageing, pending orders; drill down from any total to the vouchers behind it; export to Excel and PDF
