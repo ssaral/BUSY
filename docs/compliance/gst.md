@@ -17,7 +17,7 @@ Format: **ID. Rule.** Status. Source. Checked on.
 
 ### Tax invoices
 
-- **GST-INV-01. Invoice numbers** are unique within a financial year, issued in one or more consecutive series, at most 16 characters, using letters, digits, hyphen and slash. `UNVERIFIED` (believed to be Rule 46(b) of the CGST Rules). Affects S1.11 and ADR 0006.
+- **GST-INV-01. Invoice numbers** are consecutive, in one or more series, unique within a financial year, at most 16 characters, using letters, digits, hyphen and slash. Source: Rule 46(b), CGST Rules 2017 (cbic-gst.gov.in). Read through search extracts on 2026-12-24 because the CBIC page could not be opened. Implemented in S1.11. `NEEDS CA REVIEW`. See also ADR 0006.
 - **GST-INV-02. Mandatory invoice fields** (supplier and recipient details, GSTIN, HSN, place of supply, taxable value, rate and amount per tax, and others). `UNVERIFIED` (Rule 46). Affects S5.08.
 - **GST-INV-03. HSN digits on invoices** depend on the supplier's aggregate turnover (4 or 6 digits). `UNVERIFIED`. Affects S2.03, S9.06.
 
