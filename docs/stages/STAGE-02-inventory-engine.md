@@ -40,7 +40,7 @@
 
 ### Proof
 
-- [ ] **S2.15** Property tests: stock is never created or destroyed except by inward/outward vouchers; godown transfers net to zero across godowns; sum of godown stock equals item stock; valuation never goes below zero for non-negative stock
+- [x] **S2.15** Property tests: stock is never created or destroyed except by inward/outward vouchers; godown transfers net to zero across godowns; sum of godown stock equals item stock; valuation never goes below zero for non-negative stock
 - [ ] **S2.16** Extend the "sample distributor" fixture with a month of stock: purchases into two godowns, transfers, sales with batches, a sales return, a purchase return, a physical stock count; expected reports written by hand
 
 ## Exit criteria
