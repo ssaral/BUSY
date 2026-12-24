@@ -51,6 +51,8 @@ export interface StockMovement extends StockPlace {
    * (see valuation.ts).
    */
   readonly value?: Paise;
+  /** For a revaluation: how many base units the price correction covers. */
+  readonly revalues?: Quantity;
 }
 
 /** Any document that can affect stock. */
@@ -79,7 +81,13 @@ function invoiceMovements(content: InvoiceContent, id: string, masters: Masters)
       // The note already moved the goods. Only a difference in price remains to be recorded.
       const difference = subtract(cost, line.source.noteValue ?? cost);
       if (content.type === "purchase" && difference !== 0) {
-        result.push({ ...common, kind: "revaluation", quantity: ZERO_QUANTITY, value: difference });
+        result.push({
+          ...common,
+          kind: "revaluation",
+          quantity: ZERO_QUANTITY,
+          value: difference,
+          revalues: line.baseQuantity,
+        });
       }
       continue;
     }

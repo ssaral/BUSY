@@ -33,6 +33,7 @@ export * from "./stock-movements.ts";
 export * from "./stock-vouchers.ts";
 export * from "./trial-balance.ts";
 export * from "./units.ts";
+export * from "./valuation.ts";
 export * from "./voucher.ts";
 export * from "./voucher-balance.ts";
 export * from "./voucher-lifecycle.ts";
