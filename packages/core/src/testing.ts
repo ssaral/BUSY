@@ -9,6 +9,10 @@ import {
 } from "./groups.ts";
 import type { IdGenerator } from "./ids.ts";
 import type { Ledger } from "./ledgers.ts";
+import { paise } from "./money.ts";
+import { rateFromPaise, wholeUnits } from "./quantity.ts";
+import type { StockItem } from "./stock-items.ts";
+import type { Unit } from "./units.ts";
 import type { VoucherLine, VoucherType } from "./voucher.ts";
 import type { Voucher } from "./voucher-lifecycle.ts";
 
@@ -119,3 +123,49 @@ export function postedVoucher(
     ...over,
   };
 }
+
+export const testUnits: ReadonlyMap<string, Unit> = new Map(
+  (
+    [
+      { kind: "simple", id: "pcs", name: "Pcs", decimals: 0, uqc: "PCS" },
+      { kind: "simple", id: "box", name: "Box", decimals: 0, uqc: "BOX" },
+      { kind: "simple", id: "kg", name: "Kg", decimals: 3, uqc: "KGS" },
+    ] satisfies Unit[]
+  ).map((u) => [u.id, u]),
+);
+
+const item = (id: string, over: Partial<StockItem>): StockItem => ({
+  id,
+  name: id,
+  baseUnitId: "pcs",
+  taxRates: [{ from: dateOnly("2017-07-01"), taxability: "taxable", rateBp: 1800 }],
+  tracksBatches: false,
+  tracksExpiry: false,
+  valuation: "average",
+  ...over,
+});
+
+/** soap: 18%, boxes of 12. rice: exempt, by Kg, FIFO. syrup: 5%, batches with expiry. */
+export const testItems: ReadonlyMap<string, StockItem> = new Map(
+  [
+    item("soap", {
+      hsn: "3401",
+      alternateUnit: { unitId: "box", alternate: wholeUnits(1), base: wholeUnits(12) },
+      standardPrice: rateFromPaise(paise(3_000)),
+      reorderLevel: wholeUnits(50),
+      reorderQuantity: wholeUnits(120),
+    }),
+    item("rice", {
+      hsn: "1006",
+      baseUnitId: "kg",
+      valuation: "fifo",
+      taxRates: [{ from: dateOnly("2017-07-01"), taxability: "exempt", rateBp: 0 }],
+    }),
+    item("syrup", {
+      hsn: "300490",
+      tracksBatches: true,
+      tracksExpiry: true,
+      taxRates: [{ from: dateOnly("2017-07-01"), taxability: "taxable", rateBp: 500 }],
+    }),
+  ].map((i) => [i.id, i]),
+);
