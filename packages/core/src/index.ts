@@ -30,6 +30,7 @@ export * from "./quantity.ts";
 export * from "./result.ts";
 export * from "./stock-items.ts";
 export * from "./stock-movements.ts";
+export * from "./stock-reports.ts";
 export * from "./stock-vouchers.ts";
 export * from "./trial-balance.ts";
 export * from "./units.ts";
