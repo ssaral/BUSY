@@ -17,7 +17,7 @@
 - [ ] **S0.11** (human) Find a Chartered Accountant willing to review accounting and GST logic (paid, a few hours a month)
 - [ ] **S0.12** (human) Line up 2 to 3 friendly distributors as pilot users and ask for anonymized Tally/BUSY exports (see `fixtures/README.md`)
 - [x] **S0.13** Handoff package for Claude Code on the owner's server: `HANDOFF.md`, `scripts/setup.sh`, pre-commit hook in `.githooks/`, permissions in `.claude/settings.json`, local git mode, `docs/runbooks/connect-github.md`
-- [ ] **S0.14** First session on the owner's server: `scripts/setup.sh` passes, git identity set, handoff recorded in `docs/STATUS.md` (see `HANDOFF.md` section 5)
+- [x] **S0.14** First session on the owner's server: `scripts/setup.sh` passes, git identity set, handoff recorded in `docs/STATUS.md` (see `HANDOFF.md` section 5)
 
 ## Exit criteria
 

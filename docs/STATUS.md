@@ -29,6 +29,12 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 
 ## Log
 
+### 2026-12-24 Handoff verified on the owner's server [S0.14]
+
+- Linux x86_64, Node 24.24.0, pnpm 12.29.0. `scripts/setup.sh` passes and all 46 tests pass.
+- Fixed: the system Node was 12.22.9, so Node 24 was installed with nvm in the home folder. Shell profiles were not changed: run `. ~/.nvm/nvm.sh` before using pnpm.
+- The owner asked for the applications to be built in this session on best understanding, without GPUs and without hosting anything on this server.
+
 ### 2026-12-24 Handoff package for the owner's server [S0.13]
 
 - Added `HANDOFF.md` (briefing and first-session steps), `scripts/setup.sh`, a pre-commit hook running `pnpm check`, and Claude Code permissions in `.claude/settings.json`.
