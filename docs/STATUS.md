@@ -29,6 +29,12 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 
 ## Log
 
+### 2026-12-25 Security review of the API
+
+- Fixed: behind a proxy, a visitor could invent an address and so get around the limit on sign-ins. `TRUST_PROXY` is now `PROXY_COUNT`.
+- Fixed: a 60 MB Tally upload was read before checking that the sender was signed in and allowed to import.
+- Both have tests. Checked and found in order: tenant isolation, roles on every route, last owner, XML entities, cookies, repeated requests, error messages.
+
 ### 2026-12-25 The office web app [S5.02, S5.03, S5.05, S5.06, S5.07, S5.08, S5.09, S5.10, S5.11]
 
 - Every office screen works against the real API: sign-in, companies, masters, all 14 kinds of voucher, 20+ reports with drill-down, Excel and PDF, invoice printing, people, Tally import and export, and the audit trail.

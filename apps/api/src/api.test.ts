@@ -607,6 +607,31 @@ describe("signing in", () => {
     await small.close();
   });
 
+  it("does not let a made-up address get around the limit on sign-ins", async () => {
+    const small = await startTestApi({ limits: { requests: 1000, signIns: 3 }, proxies: 1 });
+    const { fetch } = small.browser();
+    const statuses = [];
+    for (let i = 0; i < 4; i++) {
+      // Our proxy adds the real address last; everything before it came from the client.
+      const headers = {
+        "content-type": "application/json",
+        "x-forwarded-for": `10.0.0.${i}, 203.0.113.9`,
+      };
+      const body = JSON.stringify({ email: "a@example.com", password: "x" });
+      statuses.push((await fetch("/api/auth/sign-in", { method: "POST", headers, body })).status);
+    }
+    expect(statuses).toEqual([401, 401, 401, 429]);
+    await small.close();
+  });
+
+  it("refuses a large upload before reading it when the sender may not import", async () => {
+    const url = `/api/orgs/${books.org}/companies/${books.companyId}/tally/import`;
+    // The body is not even JSON: reading it would answer 400.
+    const upload = { method: "POST", headers: { "content-type": "application/json" }, body: "{" };
+    expect((await api.browser().fetch(url, upload)).status).toBe(401);
+    expect((await (await join("operator")).fetch(url, upload)).status).toBe(403);
+  });
+
   it("gives each device its own number series and lets the owner revoke it", async () => {
     const { fetch } = await join("operator");
     const headers = { "content-type": "application/json" };
