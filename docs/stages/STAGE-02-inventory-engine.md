@@ -35,7 +35,7 @@
 ### Valuation and reports
 
 - [x] **S2.12** Valuation methods: weighted average (default) and FIFO, per item; closing stock value feeds the P&L and balance sheet from Stage 1
-- [ ] **S2.13** Stock reports: stock summary (quantity and value), godown-wise stock, batch-wise stock with expiry, items expiring within N days, item movement analysis, reorder status, pending sales and purchase orders
+- [x] **S2.13** Stock reports: stock summary (quantity and value), godown-wise stock, batch-wise stock with expiry, items expiring within N days, item movement analysis, reorder status, pending sales and purchase orders
 - [ ] **S2.14** Gross profit per invoice and per item (sales value minus cost at the valuation method)
 
 ### Proof
