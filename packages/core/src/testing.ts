@@ -11,6 +11,7 @@ import {
 } from "./groups.ts";
 import type { IdGenerator } from "./ids.ts";
 import type { Ledger } from "./ledgers.ts";
+import type { Masters } from "./masters.ts";
 import { paise } from "./money.ts";
 import { rateFromPaise, wholeUnits } from "./quantity.ts";
 import type { StockItem } from "./stock-items.ts";
@@ -190,3 +191,14 @@ export const testBatches: ReadonlyMap<string, Batch> = new Map(
     { id: "syrup-s2", itemId: "syrup", number: "S2", expiresOn: dateOnly("2026-06-30") },
   ].map((b) => [b.id, b]),
 );
+
+/** Every test master together. */
+export const testMasters: Masters = {
+  company: testCompany,
+  tree: testTree,
+  ledgers: testLedgers,
+  units: testUnits,
+  items: testItems,
+  godowns: testGodowns,
+  batches: testBatches,
+};
