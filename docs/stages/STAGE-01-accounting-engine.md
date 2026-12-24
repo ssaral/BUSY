@@ -38,7 +38,7 @@
 
 - [x] **S1.14** Ledger statement (with opening, running and closing balance) and day book
 - [x] **S1.15** Trial balance (group-wise and ledger-wise, with drill-down data)
-- [ ] **S1.16** Profit and loss and balance sheet; closing stock value is an input for now (Stage 2 computes it)
+- [x] **S1.16** Profit and loss and balance sheet; closing stock value is an input for now (Stage 2 computes it)
 - [ ] **S1.17** Cash book and bank book
 
 ### Proof
