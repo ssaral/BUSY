@@ -10,14 +10,17 @@ import {
   type PredefinedGroupKey,
 } from "./groups.ts";
 import type { IdGenerator } from "./ids.ts";
+import { buildInvoice, type InvoiceContent, type InvoiceInput } from "./invoice.ts";
+import type { ItemLineInput } from "./item-lines.ts";
 import type { Ledger } from "./ledgers.ts";
 import type { Masters } from "./masters.ts";
 import { paise } from "./money.ts";
 import { rateFromPaise, wholeUnits } from "./quantity.ts";
 import type { StockItem } from "./stock-items.ts";
+import type { StockVoucherContent } from "./stock-vouchers.ts";
 import type { Unit } from "./units.ts";
-import type { VoucherLine, VoucherType } from "./voucher.ts";
-import type { Voucher } from "./voucher-lifecycle.ts";
+import type { InvoiceType, VoucherLine, VoucherType } from "./voucher.ts";
+import type { DocumentState, Voucher } from "./voucher-lifecycle.ts";
 
 /** Predictable IDs: prefix-1, prefix-2 and so on. */
 export function sequentialIds(prefix = "id"): IdGenerator {
@@ -202,3 +205,56 @@ export const testMasters: Masters = {
   godowns: testGodowns,
   batches: testBatches,
 };
+
+const lineIds = sequentialIds("line");
+
+/** An item line in base units: whole units at a price in paise, from the main godown. */
+export function itemLine(
+  itemId: string,
+  units: number,
+  pricePaise: number,
+  over: Partial<ItemLineInput> = {},
+): ItemLineInput {
+  return {
+    lineId: lineIds.next(),
+    itemId,
+    godownId: "main",
+    unitId: testItems.get(itemId)?.baseUnitId ?? "pcs",
+    quantity: wholeUnits(units),
+    rate: rateFromPaise(paise(pricePaise)),
+    ...over,
+  };
+}
+
+const posted = (id: string): DocumentState => ({
+  id,
+  companyId: testCompany.id,
+  version: 1,
+  status: "posted",
+  number: id,
+  made: { userId: "u1", deviceId: "d1", at: 0 },
+});
+
+const TRADING: Record<InvoiceType, [party: string, ledger: string]> = {
+  sales: ["customer", "sales"],
+  creditNote: ["customer", "sales"],
+  purchase: ["supplier", "purchase"],
+  debitNote: ["supplier", "purchase"],
+};
+
+/** Builds and posts an invoice with sensible ledgers for its type. */
+export function postedInvoice(
+  input: Pick<InvoiceInput, "type" | "date" | "items"> & Partial<InvoiceInput>,
+  masters: Masters = testMasters,
+): InvoiceContent & DocumentState {
+  const id = voucherIds.next();
+  const [partyLedgerId, tradingLedgerId] = TRADING[input.type];
+  const built = buildInvoice({ partyLedgerId, tradingLedgerId, billRef: id, ...input }, masters);
+  if (!built.ok) throw new Error(JSON.stringify(built.error));
+  return { ...built.value, ...posted(id) };
+}
+
+/** Posts a stock voucher without validating it. */
+export function postedStock<C extends StockVoucherContent>(content: C): C & DocumentState {
+  return { ...content, ...posted(voucherIds.next()) };
+}
