@@ -7,6 +7,7 @@ import {
   type DateOnly,
   type InvoiceInput,
   type ItemLineInput,
+  MAX_LOGO_LENGTH,
   type MasterChange,
   type NoteContent,
   type OrderContent,
@@ -62,6 +63,8 @@ export const company = z.strictObject({
     batches: z.boolean(),
   }),
   roundInvoiceTotals: z.boolean(),
+  invoiceTerms: text(2000).exactOptional(),
+  logo: z.string().max(MAX_LOGO_LENGTH).exactOptional(),
 }) satisfies z.ZodType<Omit<Company, "id">>;
 
 const named = { id, name, alias: name.exactOptional() };
@@ -329,6 +332,7 @@ export const documentInput = z.discriminatedUnion("form", [
         .exactOptional(),
       reverseCharge: z.boolean().exactOptional(),
       deliveryStateCode: stateCode.exactOptional(),
+      deliveryAddress: text(1000).exactOptional(),
       deliveredToThirdParty: z.boolean().exactOptional(),
       billTotal: paise.exactOptional(),
       bills: z.array(bill).max(LINES).exactOptional(),
@@ -411,7 +415,7 @@ export const reportQuery = z.strictObject({
   to: date,
   ledgerId: id.exactOptional(),
   itemId: id.exactOptional(),
-  type: z.enum(["salesOrder", "purchaseOrder"]).exactOptional(),
+  type: z.enum(["salesOrder", "purchaseOrder", "deliveryNote", "receiptNote"]).exactOptional(),
 });
 export const auditQuery = z.strictObject({
   entityId: z.string().max(100).exactOptional(),

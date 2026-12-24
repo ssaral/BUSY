@@ -5,7 +5,7 @@
 ## Now
 
 - **Current stage:** Stage 3, Tally translators (`docs/stages/STAGE-03-tally-integration.md`). Stages 1 and 2 are coded and wait for the CA. The owner asked for everything up to the web app (Stage 5) to be built before those reviews
-- **Next task:** `S5.01` Web app foundations (Stage 5). `S4.12` waits for a server
+- **Next task:** S5.01: UI components (`packages/ui`), then the web app
 - **Milestone in progress:** M1, engine proven
 - **Git mode:** local branches merged into `main`, then pushed to `https://github.com/ssaral/BUSY` (public). The owner approved this on 2026-12-24. Switch to `PR` mode once `main` is protected (S0.08).
 - **Handoff:** packaged 2026-12-24. If `S0.14` is not ticked, the first session on a new machine must follow `HANDOFF.md` section 5.
@@ -28,6 +28,12 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 |      |      |     |       |
 
 ## Log
+
+### 2026-12-24 What a printed invoice must say
+
+- `packages/core/src/printed-document.ts` turns a saved document into everything the GST rules ask a tax invoice, bill of supply, credit or debit note, or delivery challan to show, and lists what is missing.
+- The rules were read from the GST Council's own copy, which includes changes up to 1 June 2021. Later changes are not checked: GST-INV-02, 04 and 05 in `compliance/gst.md` need CA review.
+- The API can now list orders and notes that are not yet billed, and keeps a logo and invoice footer per company.
 
 ### 2026-12-24 The API [S4.01, S4.06, S4.07, S4.08, S4.10, S4.11, S4.13]
 

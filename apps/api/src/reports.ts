@@ -5,13 +5,18 @@ import {
   bankBook,
   batchStock,
   cashBook,
+  type DateOnly,
+  defaultGodown,
   financialYearPeriod,
   financialYearStart,
   fulfilment,
   godownStock,
+  type ItemLineInput,
   isCashOrBank,
   isUnder,
   ledgerStatement,
+  linesFromNote,
+  linesFromOrder,
   movementAnalysis,
   negativeStock,
   type Order,
@@ -45,7 +50,15 @@ import type { ReportName } from "./permissions.ts";
 export interface ReportRequest extends Period {
   readonly ledgerId?: string;
   readonly itemId?: string;
-  readonly type?: "salesOrder" | "purchaseOrder";
+  readonly type?: "salesOrder" | "purchaseOrder" | "deliveryNote" | "receiptNote";
+}
+
+/** An order or note with goods left to supply or bill, ready to copy into a new document. */
+export interface UnbilledSource {
+  readonly documentId: string;
+  readonly number: string;
+  readonly date: DateOnly;
+  readonly lines: readonly ItemLineInput[];
 }
 
 /** Every report's result, by name. All plain data that survives JSON. */
@@ -64,6 +77,7 @@ export interface ReportResults {
   negativeStock: ReturnType<typeof negativeStock>;
   reorder: ReturnType<typeof reorderStatus>;
   pendingOrders: ReturnType<typeof pendingOrders>;
+  unbilled: readonly UnbilledSource[];
   grossProfit: {
     readonly invoices: ReturnType<typeof profitByInvoice>;
     readonly items: ReturnType<typeof profitByItem>;
@@ -194,7 +208,39 @@ const REPORTS: { readonly [K in ReportName]: Report<K> } = {
     return reorderStatus(valuation, masters, sales, purchases, request.to);
   },
   pendingOrders: ({ scope, masters, request }) =>
-    openOrders(scope, masters, request.to, request.type ?? "salesOrder"),
+    openOrders(
+      scope,
+      masters,
+      request.to,
+      request.type === "purchaseOrder" ? "purchaseOrder" : "salesOrder",
+    ),
+  async unbilled({ scope, masters, request }) {
+    const partyLedgerId = need(request.ledgerId, "ledgerId");
+    const type = need(request.type, "type");
+    const defaultGodownId = need(defaultGodown(masters.godowns), "godown").id;
+    const filter = { to: request.to, partyLedgerId };
+    const sources = await postedDocuments(scope, [type], filter);
+    if (sources.length === 0) return [];
+    const selling = type === "salesOrder" || type === "deliveryNote";
+    const using = await postedDocuments(
+      scope,
+      selling ? ["sales", "deliveryNote"] : ["purchase", "receiptNote"],
+      filter,
+    );
+    const taken = fulfilment(using as StockDocument[], masters);
+    return sources.flatMap((source): UnbilledSource[] => {
+      // Line ids only need to be unique inside the new document.
+      let n = 0;
+      const options = { ids: { next: () => `${source.id}:${++n}` }, defaultGodownId };
+      if ("closedShort" in source && source.closedShort) return [];
+      const lines =
+        source.type === "deliveryNote" || source.type === "receiptNote"
+          ? linesFromNote(source, taken, masters, options)
+          : linesFromOrder(source as Order, taken, masters, options);
+      if (lines.length === 0) return [];
+      return [{ documentId: source.id, number: source.number ?? "", date: source.date, lines }];
+    });
+  },
   async grossProfit({ scope, masters, request }) {
     const documents = await postedDocuments(scope, ["sales", "creditNote"], request);
     const valuation = valueStock(await movements(scope, masters, request.to), masters);

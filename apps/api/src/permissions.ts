@@ -39,6 +39,7 @@ export const REPORT_NAMES = [
   "reorder",
   "pendingOrders",
   "grossProfit",
+  "unbilled",
 ] as const;
 export type ReportName = (typeof REPORT_NAMES)[number];
 
@@ -134,6 +135,7 @@ export const PERMISSIONS: Readonly<Record<Role, Permissions>> = {
       "negativeStock",
       "reorder",
       "pendingOrders",
+      "unbilled",
     ],
     seeCosts: true,
   },

@@ -29,7 +29,15 @@ export interface Company {
   readonly features: CompanyFeatures;
   /** Round invoice totals to the nearest rupee, posting the difference to a round-off ledger. */
   readonly roundInvoiceTotals: boolean;
+  /** Printed at the foot of invoices, such as bank details and terms. */
+  readonly invoiceTerms?: string;
+  /** Printed on invoices: a small PNG or JPEG picture as a data URL. */
+  readonly logo?: string;
 }
+
+/** About 150 KB of picture. */
+export const MAX_LOGO_LENGTH = 200_000;
+const LOGO = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
 
 export const DEFAULT_FEATURES: CompanyFeatures = {
   billWise: true,
@@ -37,7 +45,11 @@ export const DEFAULT_FEATURES: CompanyFeatures = {
   batches: true,
 };
 
-export type CompanyError = GstinError | PartyError | { readonly code: "NAME_REQUIRED" };
+export type CompanyError =
+  | GstinError
+  | PartyError
+  | { readonly code: "NAME_REQUIRED" }
+  | { readonly code: "LOGO_INVALID" };
 
 /** Validates company settings, reporting every problem. */
 export function validateCompany(company: Company): Result<Company, readonly CompanyError[]> {
@@ -47,6 +59,9 @@ export function validateCompany(company: Company): Result<Company, readonly Comp
     ...(company.gstin === undefined ? {} : { gstin: company.gstin }),
   });
   if (nameKey(company.legalName) === "") errors.push({ code: "NAME_REQUIRED" });
+  const { logo } = company;
+  if (logo !== undefined && (logo.length > MAX_LOGO_LENGTH || !LOGO.test(logo)))
+    errors.push({ code: "LOGO_INVALID" });
   return errors.length > 0 ? err(errors) : ok(company);
 }
 

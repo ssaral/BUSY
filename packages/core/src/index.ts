@@ -1,4 +1,5 @@
 export * from "./activity.ts";
+export * from "./amount-in-words.ts";
 export * from "./batches.ts";
 export * from "./bills.ts";
 export * from "./books.ts";
@@ -29,6 +30,7 @@ export * from "./number-series.ts";
 export * from "./orders.ts";
 export * from "./outstanding.ts";
 export * from "./pricing.ts";
+export * from "./printed-document.ts";
 export * from "./quantity.ts";
 export * from "./result.ts";
 export * from "./stock-items.ts";
