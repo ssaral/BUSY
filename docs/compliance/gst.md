@@ -47,7 +47,8 @@ Format: **ID. Rule.** Status. Source. Checked on.
 
 ### GSTIN
 
-- **GST-ID-01. GSTIN format:** 15 characters: 2-digit state code, 10-character PAN, entity number, a fixed character, and a check character computed by a published checksum algorithm. `UNVERIFIED`: implement the checksum from an official or widely confirmed specification and test with real GSTINs. Affects S1.06.
+- **GST-ID-01. GSTIN format:** 15 characters: 2-digit state code, 10-character PAN, entity number, a letter (Z by default), and a check character (Luhn mod 36 over the first 14). Implemented in S1.06. `NEEDS CA REVIEW`: the checksum is a widely confirmed convention (python-stdnum's GSTIN module), not text from the Act. Test with real GSTINs outside git. Checked on 2026-12-24.
+- **GST-ID-02. State codes:** two digits, 01 to 38 and 97, with UTGST in union territories that have no legislature. Implemented in S1.06 from general knowledge. `UNVERIFIED`, `NEEDS CA REVIEW`: confirm the list and the UTGST flags against the GST portal.
 
 ## Other statutory rules
 
