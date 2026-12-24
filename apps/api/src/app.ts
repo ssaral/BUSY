@@ -77,7 +77,8 @@ export interface AppOptions {
   /** Where the web app is served. Changes sent from any other site are refused. */
   readonly webOrigin: string;
   readonly allowSignUp: boolean;
-  readonly trustProxy?: boolean;
+  /** How many proxies of our own stand in front. Addresses added before theirs may be forged. */
+  readonly proxies?: number;
   /** Lower only in tests. */
   readonly hashCost?: HashCost;
   readonly limits?: { readonly requests: number; readonly signIns: number };
@@ -127,7 +128,8 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
           ],
         }
       : false,
-    trustProxy: options.trustProxy ?? false,
+    // `true` would believe an address the client made up, and so defeat the limit on sign-ins.
+    trustProxy: (_address, hop) => hop < (options.proxies ?? 0),
     bodyLimit: SMALL_BODY,
   });
   // Used when an email is unknown, so that a wrong email takes as long as a wrong password.
@@ -625,7 +627,11 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     ),
   );
 
-  app.post(`${at}/tally/import`, { bodyLimit: TALLY_BODY }, (request) =>
+  // Large files are read only from people who are signed in and may import.
+  const mayImport = async (request: FastifyRequest) => {
+    if (!(await callerOf(request)).may.exchangeWithTally) throw forbidden();
+  };
+  app.post(`${at}/tally/import`, { bodyLimit: TALLY_BODY, onRequest: mayImport }, (request) =>
     inCompany(
       request,
       (m) => m.exchangeWithTally,

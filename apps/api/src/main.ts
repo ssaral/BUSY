@@ -18,7 +18,7 @@ const app = await buildApp({
   ids: createUuidV7Generator(clock, (length) => randomBytes(length)),
   webOrigin: need("WEB_ORIGIN"),
   allowSignUp: process.env.ALLOW_SIGNUP === "yes",
-  trustProxy: process.env.TRUST_PROXY === "yes",
+  proxies: Number(process.env.PROXY_COUNT ?? 0),
   logger: true,
 });
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
