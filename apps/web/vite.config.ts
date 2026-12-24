@@ -21,5 +21,10 @@ const contentSecurityPolicy: Plugin = {
 export default defineConfig({
   plugins: [react(), contentSecurityPolicy],
   server: { proxy: { "/api": "http://127.0.0.1:3000" } },
-  test: { environment: "jsdom", testTimeout: 30_000, hookTimeout: 60_000 },
+  test: {
+    environment: "jsdom",
+    setupFiles: ["src/test-date.ts"],
+    testTimeout: 30_000,
+    hookTimeout: 60_000,
+  },
 });

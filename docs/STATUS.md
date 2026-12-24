@@ -29,6 +29,12 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 
 ## Log
 
+### 2026-12-25 What a real browser showed
+
+- The built app was driven by keyboard in a headless browser kept outside the project: enter and save an invoice, download its PDF and an Excel report, open the main screens, in light and dark. No page errors. This replaces the "not checked in a browser" note below. Other browsers and real printers are still unchecked.
+- Fixed: receivables, payables, ageing and expiry counted days to the end of the financial year, not to today.
+- Fixed: new items start with the unit Pcs, long lists fit the window, and the web tests no longer depend on the date they run.
+
 ### 2026-12-25 Security review of the API
 
 - Fixed: behind a proxy, a visitor could invent an address and so get around the limit on sign-ins. `TRUST_PROXY` is now `PROXY_COUNT`.
