@@ -5,7 +5,7 @@
  */
 import { type DateOnly, financialYearStart } from "./dates.ts";
 import { err, ok, type Result } from "./result.ts";
-import type { VoucherContent, VoucherType } from "./voucher.ts";
+import type { VoucherContent } from "./voucher.ts";
 
 export type VoucherStatus = "draft" | "provisional" | "posted" | "cancelled";
 
@@ -17,23 +17,32 @@ export interface MadeBy {
   readonly at: number;
 }
 
-export interface Voucher extends VoucherContent {
+/** What every document has: accounting vouchers, stock vouchers and orders alike. */
+export interface DocumentContent {
+  readonly type: string;
+  readonly date: DateOnly;
+}
+
+/** Identity, number and state, the same for every kind of document. */
+export interface DocumentState {
   readonly id: string;
   readonly companyId: string;
   /** Starts at 1 and goes up by one with each alteration or cancellation. */
   readonly version: number;
   readonly status: VoucherStatus;
-  /** Set when the voucher leaves draft; never changes or gets reused afterwards. */
+  /** Set when the document leaves draft; never changes or gets reused afterwards. */
   readonly number?: string;
   readonly made: MadeBy;
-  /** Why the voucher was altered or cancelled. */
+  /** Why the document was altered or cancelled. */
   readonly reason?: string;
 }
+
+export interface Voucher extends VoucherContent, DocumentState {}
 
 export type LifecycleError =
   | { readonly code: "WRONG_STATUS"; readonly status: VoucherStatus }
   | { readonly code: "NUMBER_REQUIRED" }
-  | { readonly code: "TYPE_CANNOT_CHANGE"; readonly from: VoucherType; readonly to: VoucherType }
+  | { readonly code: "TYPE_CANNOT_CHANGE"; readonly from: string; readonly to: string }
   | {
       readonly code: "FINANCIAL_YEAR_CANNOT_CHANGE";
       readonly from: DateOnly;
@@ -41,26 +50,26 @@ export type LifecycleError =
     }
   | { readonly code: "VERSION_CONFLICT"; readonly current: number; readonly expected: number };
 
-type Step<V extends Voucher> = Result<V, LifecycleError>;
+type Step<V extends DocumentState> = Result<V, LifecycleError>;
 
 /** Starts a voucher as a draft, which has no number and no effect on the books. */
-export function createDraft<C extends VoucherContent>(
+export function createDraft<C extends DocumentContent>(
   content: C,
   identity: { readonly id: string; readonly companyId: string },
   made: MadeBy,
-): C & Voucher {
+): C & DocumentState {
   return { ...content, ...identity, version: 1, status: "draft", made };
 }
 
 /** Records a numbered voucher on an offline device, waiting for the server. */
-export function makeProvisional<V extends Voucher>(voucher: V, number: string): Step<V> {
+export function makeProvisional<V extends DocumentState>(voucher: V, number: string): Step<V> {
   if (voucher.status !== "draft") return err({ code: "WRONG_STATUS", status: voucher.status });
   if (number.trim() === "") return err({ code: "NUMBER_REQUIRED" });
   return ok({ ...voucher, status: "provisional", number });
 }
 
 /** Accepts a voucher into the books. A provisional voucher keeps the number it already has. */
-export function post<V extends Voucher>(voucher: V, number = voucher.number): Step<V> {
+export function post<V extends DocumentState>(voucher: V, number = voucher.number): Step<V> {
   if (voucher.status !== "draft" && voucher.status !== "provisional") {
     return err({ code: "WRONG_STATUS", status: voucher.status });
   }
@@ -75,13 +84,13 @@ export function post<V extends Voucher>(voucher: V, number = voucher.number): St
  * `expectedVersion` is the version the user was looking at; a mismatch means someone else got
  * there first.
  */
-export function alter<C extends VoucherContent>(
-  current: Voucher,
+export function alter<C extends DocumentContent>(
+  current: DocumentContent & DocumentState,
   content: C,
   made: MadeBy,
   expectedVersion: number,
   reason?: string,
-): Result<C & Voucher, LifecycleError> {
+): Result<C & DocumentState, LifecycleError> {
   if (current.status !== "posted") return err({ code: "WRONG_STATUS", status: current.status });
   if (current.version !== expectedVersion) {
     return err({ code: "VERSION_CONFLICT", current: current.version, expected: expectedVersion });
@@ -105,7 +114,7 @@ export function alter<C extends VoucherContent>(
 }
 
 /** Cancels a posted voucher. The new version keeps the number and content for the audit trail. */
-export function cancel<V extends Voucher>(
+export function cancel<V extends DocumentState>(
   current: V,
   made: MadeBy,
   expectedVersion: number,
@@ -125,7 +134,7 @@ export function cancel<V extends Voucher>(
 }
 
 /** Keeps only the latest version of each voucher, in order of first appearance. */
-export function latestVersions<V extends Voucher>(versions: Iterable<V>): V[] {
+export function latestVersions<V extends DocumentState>(versions: Iterable<V>): V[] {
   const latest = new Map<string, V>();
   for (const v of versions) {
     const known = latest.get(v.id);
@@ -138,7 +147,7 @@ export function latestVersions<V extends Voucher>(versions: Iterable<V>): V[] {
  * The vouchers that count in the books: the latest version of each, if posted. Offline devices
  * also count their own provisional vouchers.
  */
-export function effectiveVouchers<V extends Voucher>(
+export function effectiveVouchers<V extends DocumentState>(
   versions: Iterable<V>,
   options: { readonly includeProvisional?: boolean } = {},
 ): V[] {
