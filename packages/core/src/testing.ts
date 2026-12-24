@@ -1,6 +1,14 @@
 /** Helpers for tests only. Not exported from the package. */
-import { createDefaultGroups, type Group, type PredefinedGroupKey } from "./groups.ts";
+import type { Company } from "./company.ts";
+import { dateOnly } from "./dates.ts";
+import {
+  buildGroupTree,
+  createDefaultGroups,
+  type Group,
+  type PredefinedGroupKey,
+} from "./groups.ts";
 import type { IdGenerator } from "./ids.ts";
+import type { Ledger } from "./ledgers.ts";
 
 /** Predictable IDs: prefix-1, prefix-2 and so on. */
 export function sequentialIds(prefix = "id"): IdGenerator {
@@ -20,3 +28,68 @@ export function testGroups(): { groups: Group[]; idOf: (key: PredefinedGroupKey)
     },
   };
 }
+
+/** A made-up Maharashtra distributor. The GSTIN is a dummy with a valid check character. */
+export const testCompany: Company = {
+  id: "company",
+  legalName: "Sample Distributor Pvt Ltd",
+  registrationType: "regular",
+  gstin: "27AAAAA0000A1Z2",
+  stateCode: "27",
+  booksBeginOn: dateOnly("2026-04-01"),
+  baseCurrency: "INR",
+  features: { billWise: true, multipleGodowns: true, batches: true },
+  roundInvoiceTotals: true,
+};
+
+const { groups, idOf } = testGroups();
+const ledger = (id: string, group: PredefinedGroupKey, over: Partial<Ledger> = {}): Ledger => ({
+  id,
+  name: id,
+  groupId: idOf(group),
+  billWise: false,
+  ...over,
+});
+const tax = (component: "CGST" | "SGST" | "IGST", direction: "input" | "output"): Ledger =>
+  ledger(`${direction}-${component.toLowerCase()}`, "dutiesTaxes", {
+    purpose: { kind: "tax", component, direction },
+  });
+
+export const testTree = buildGroupTree(groups);
+
+/** One ledger of every kind a distributor uses. IDs double as readable names. */
+export const testLedgers: ReadonlyMap<string, Ledger> = new Map(
+  [
+    ledger("cash", "cashInHand"),
+    ledger("bank", "bankAccounts"),
+    ledger("capital", "capitalAccount"),
+    ledger("sales", "salesAccounts"),
+    ledger("purchase", "purchaseAccounts"),
+    ledger("freight", "directExpenses"),
+    ledger("rent", "indirectExpenses"),
+    ledger("discount-received", "indirectIncomes"),
+    ledger("furniture", "fixedAssets"),
+    ledger("customer", "sundryDebtors", {
+      billWise: true,
+      creditDays: 30,
+      party: { registrationType: "regular", stateCode: "27", gstin: "27AAAAA0000A1Z2" },
+    }),
+    ledger("customer-ka", "sundryDebtors", {
+      billWise: true,
+      creditDays: 15,
+      party: { registrationType: "unregistered", stateCode: "29" },
+    }),
+    ledger("supplier", "sundryCreditors", {
+      billWise: true,
+      creditDays: 45,
+      party: { registrationType: "regular", stateCode: "27", gstin: "27AAAAA0000A1Z2" },
+    }),
+    tax("CGST", "output"),
+    tax("SGST", "output"),
+    tax("IGST", "output"),
+    tax("CGST", "input"),
+    tax("SGST", "input"),
+    tax("IGST", "input"),
+    ledger("round-off", "indirectExpenses", { purpose: { kind: "round-off" } }),
+  ].map((l) => [l.id, l]),
+);
