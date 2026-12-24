@@ -5,7 +5,7 @@
 ## Now
 
 - **Current stage:** Stage 1, Accounting engine (`docs/stages/STAGE-01-accounting-engine.md`)
-- **Next task:** `S1.16` Profit and loss, balance sheet
+- **Next task:** `S1.17` Cash book and bank book
 - **Milestone in progress:** M1, engine proven
 - **Git mode:** local (no GitHub remote yet; the pre-commit hook stands in for CI). When the owner provides the repository, follow `docs/runbooks/connect-github.md` and change this to `PR`.
 - **Handoff:** packaged 2026-12-24. If `S0.14` is not ticked, the first session on a new machine must follow `HANDOFF.md` section 5.
@@ -28,6 +28,10 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 |      |      |     |       |
 
 ## Log
+
+### 2026-12-24 Profit and loss and balance sheet [S1.16]
+
+- Gross and net profit, and a balance sheet that always balances. Closing stock is an input until Stage 2.
 
 ### 2026-12-24 Trial balance [S1.15]
 
