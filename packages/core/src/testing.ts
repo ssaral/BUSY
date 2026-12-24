@@ -1,6 +1,7 @@
 /** Helpers for tests only. Not exported from the package. */
 import type { Company } from "./company.ts";
 import { type DateOnly, dateOnly } from "./dates.ts";
+import type { Godown } from "./godowns.ts";
 import {
   buildGroupTree,
   createDefaultGroups,
@@ -169,3 +170,14 @@ export const testItems: ReadonlyMap<string, StockItem> = new Map(
     }),
   ].map((i) => [i.id, i]),
 );
+
+const godown = (id: string, over: Partial<Godown> = {}): [string, Godown] => [
+  id,
+  { id, name: id, parentId: null, isDefault: false, thirdParty: false, ...over },
+];
+
+export const testGodowns: ReadonlyMap<string, Godown> = new Map([
+  godown("main", { isDefault: true }),
+  godown("north"),
+  godown("held-for-others", { thirdParty: true }),
+]);
