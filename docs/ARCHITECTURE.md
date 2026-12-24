@@ -64,6 +64,7 @@ Each has a decision record in `decisions/`.
 | Pure core engine shared everywhere                             | Device and server always agree on the maths             | 0007 |
 | Tally via XML/HTTP through the desktop app; BUSY via XML files | Tally runs on the customer's PC; BUSY has no open API   | 0008 |
 | PostgreSQL on the server, SQLite on devices                    | Strong consistency centrally; reliable local storage    | 0009 |
+| Stock valued by moving average or FIFO, across godowns         | Transfers never change value; stable profit per invoice | 0010 |
 
 ## How a sales invoice flows (target design)
 
