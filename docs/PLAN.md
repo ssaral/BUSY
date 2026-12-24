@@ -50,8 +50,8 @@ A solo developer should still do one stage at a time. Parallel tracks matter onl
 
 ## How work is tracked
 
-- **Task IDs.** Every checklist item has an ID like `S1.06` (stage 1, item 6). Branches, commits and PRs reference it: branch `s1.06-ledger-master`, commit `feat(core): ledger master [S1.06]`.
-- **Checklists.** Each stage file has a checklist. Tick an item (`[x]`) only when its code is merged with tests and CI is green. Items marked **(human)** need the project owner: real data, a CA's review, a purchase, an account signup or a decision.
+- **Task IDs.** Every checklist item has an ID like `S1.06` (stage 1, item 6). Branches, commits and (later) pull requests reference it: branch `s1.06-ledger-master`, commit `feat(core): ledger master [S1.06]`.
+- **Checklists.** Each stage file has a checklist. Tick an item (`[x]`) only when its code is done with tests and `pnpm check` passes (in PR mode, CI must also be green). The git mode is in `STATUS.md`. Items marked **(human)** need the project owner: real data, a CA's review, a purchase, an account signup or a decision.
 - **Status.** `STATUS.md` says which stage and task are current, what is blocked, and keeps a short log of each work session.
 - **Decisions.** Any design decision that someone might later question gets a short record in `decisions/` (see `decisions/0000-template.md`).
 - **Exit criteria.** A stage is done only when every exit criterion in its file is met, not just when the checklist is ticked.

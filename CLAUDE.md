@@ -6,6 +6,8 @@ An offline-first accounting, inventory and field-sales platform for Indian **dis
 
 The final goal and the users are described in `docs/VISION.md`. The whole build is mapped in `docs/PLAN.md` as Stages 0 to 11.
 
+**First session on a new machine?** If `S0.14` in `docs/stages/STAGE-00-foundation.md` is not ticked, or the owner mentions a handoff, read `HANDOFF.md` and follow its first-session steps before anything else.
+
 ## Start of every session
 
 1. Read `docs/STATUS.md`: it names the current stage and the next task.
@@ -17,13 +19,22 @@ Never start a task from a later stage than the current one unless the human asks
 
 ## How to work on a task
 
-- **One checklist item per branch and pull request.** Branch: `s1.02-quantity-rate`. Commit messages: Conventional Commits with the task ID, for example `feat(core): add Quantity type [S1.02]`.
+- **One checklist item per branch.** Branch: `s1.02-quantity-rate`. Commit messages: Conventional Commits with the task ID, for example `feat(core): add Quantity type [S1.02]`.
 - **Tests first** for anything in `packages/core`: worked examples plus property-based tests (fast-check) for invariants.
-- Keep changes small. If an item is too big for one PR, split it in the stage file into `S1.06a`, `S1.06b` and say so in `STATUS.md`.
-- Run `pnpm check` before every commit. Never commit with failing checks. Never weaken or delete a test to make it pass; fix the code or ask.
-- When done, run `/finish-task`: it updates the stage checklist and `docs/STATUS.md`, and commits.
+- Keep changes small. If an item is too big for one branch, split it in the stage file into `S1.06a`, `S1.06b` and say so in `STATUS.md`.
+- Run `pnpm check` before every commit (the pre-commit hook also runs it). Never commit with failing checks, never bypass the hook (`--no-verify`), and never weaken or delete a test to make it pass; fix the code or ask.
+- When done, run `/finish-task`: it updates the stage checklist and `docs/STATUS.md`, commits, and integrates the branch according to the git mode.
 - Items marked **(human)** are for the project owner. Do not tick them; list them as blocked in `STATUS.md` when they block you.
 - Write a decision record (`/new-adr`) for any design choice someone might later question. Accepted ADRs are not edited; write a new one that supersedes it.
+
+## Git mode
+
+`docs/STATUS.md` ("Now") says which mode is active.
+
+- **Local** (now; no GitHub remote yet): the pre-commit hook stands in for CI. After `/finish-task`, merge the task branch into `main` with `git merge --no-ff` and delete it. Never push or add a remote.
+- **PR** (after `docs/runbooks/connect-github.md` has been followed): push the task branch and open a pull request with `.github/pull_request_template.md`; `main` is protected.
+
+Never force-push or rewrite the history of `main` in either mode.
 
 ## Non-negotiable rules (full list with reasons: `docs/RULES.md`)
 
@@ -51,14 +62,15 @@ When asking, say what you found, the options, and your recommendation.
 ## Commands
 
 ```bash
+bash scripts/setup.sh                # set up a new machine and verify (safe to re-run)
 pnpm install                         # install dependencies
-pnpm check                           # lint + typecheck + test (what CI runs)
+pnpm check                           # lint + typecheck + test (what CI and the pre-commit hook run)
 pnpm test                            # all tests
 pnpm --filter @distro/core test      # one package
 pnpm format                          # auto-fix formatting and import order
 ```
 
-Node 24 (see `.nvmrc`), pnpm 12.
+Node 24 (see `.nvmrc`; 22.12+ works), pnpm 12. Pre-approved, denied and ask-first commands are in `.claude/settings.json`.
 
 ## Code conventions
 
@@ -72,17 +84,21 @@ Node 24 (see `.nvmrc`), pnpm 12.
 ## Repository map
 
 ```
+HANDOFF.md   first session on a new machine
 apps/        api, web, desktop, mobile          (placeholders until their stage)
 packages/    core (engine), integrations, db, sync, ui
-docs/        VISION, PLAN, STATUS, RULES, ARCHITECTURE, DOMAIN,
-             stages/ (checklists), decisions/ (ADRs), integrations/, compliance/
+docs/        VISION, PLAN, STATUS, RULES, ARCHITECTURE, DOMAIN, stages/ (checklists),
+             decisions/ (ADRs), integrations/, compliance/, runbooks/
 fixtures/    anonymized test data only (see fixtures/README.md)
-.claude/     rules/ (loaded by path), skills/ (/next-task, /finish-task, /new-adr, /stage-review)
+scripts/     setup.sh
+.githooks/   pre-commit (runs pnpm check)
+.claude/     rules/ (loaded by path), skills/ (/next-task, /finish-task, /new-adr, /stage-review),
+             settings.json (permissions)
 ```
 
 ## Definition of done for a task
 
-- Code and tests merged to the branch; `pnpm check` green.
+- Code and tests committed on the task branch and integrated per the git mode; `pnpm check` green.
 - Behaviour covered by tests, including property tests for accounting invariants.
 - Stage checklist item ticked; `docs/STATUS.md` updated with next task and a short log entry.
 - ADR written if a decision was made; `docs/compliance/gst.md` updated if a tax rule was implemented.

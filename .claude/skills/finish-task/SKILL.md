@@ -15,6 +15,8 @@ Task: $ARGUMENTS (if empty, the task marked in progress in `docs/STATUS.md`).
    - Update `docs/STATUS.md`: set "Next task" to the next unticked agent task in the stage (or the first task of the next stage if this stage's exit criteria are all met; otherwise say what remains); update the blocked table; add a log entry at the top (date, task ID, what changed, anything learned, anything needing human or CA review). Keep it to five lines.
    - If a decision was made, make sure an ADR exists (`/new-adr`).
    - If a GST or legal rule was implemented, make sure `docs/compliance/gst.md` has it with its source and status.
-4. **Commit** with a Conventional Commit message including the task ID, for example `feat(core): add Quantity and Rate types [S1.02]`. Run `pnpm check` once more before committing.
-5. **Push and open a pull request** if a remote is configured and the GitHub CLI is available, using `.github/pull_request_template.md`. If not, say the branch is ready to push.
-6. **Report** to the human in a few lines: what was done, what to review, and the next task.
+4. **Commit** on the task branch with a Conventional Commit message including the task ID, for example `feat(core): add Quantity and Rate types [S1.02]`. The pre-commit hook runs `pnpm check`; if it fails, fix the problem. Never use `--no-verify`.
+5. **Integrate**, following the git mode in `docs/STATUS.md`:
+   - **Local mode:** `git switch main`, `git merge --no-ff <task-branch>` (keep the default merge message), run `pnpm check` on `main`, then `git branch -d <task-branch>`. Do not push. If the owner asked to review before merging, leave the branch unmerged and say so.
+   - **PR mode:** push the branch and open a pull request with `gh pr create`, filling in `.github/pull_request_template.md`. Merge only if the owner has said agents may merge after CI is green.
+6. **Report** to the owner in a few lines: what was done, what to review, anything needing a human or CA, and the next task. In local mode, once a week, remind the owner to back up (`HANDOFF.md` section 6).

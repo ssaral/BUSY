@@ -4,10 +4,13 @@ Offline-first accounting, inventory and field-sales software for Indian distribu
 
 > Early development. Stage 0 (foundation) is complete; Stage 1 (accounting engine) is next. See `docs/STATUS.md`.
 
+**Handing this to Claude Code on a new machine?** Open Claude Code in this folder and say: *"Read HANDOFF.md and follow the first-session steps."*
+
 ## Read these first
 
 | Doc                                            | What it tells you                                         |
 | ---------------------------------------------- | --------------------------------------------------------- |
+| [`HANDOFF.md`](HANDOFF.md)                     | Briefing and first-session steps for a new machine        |
 | [`docs/VISION.md`](docs/VISION.md)             | The final goal, the users, and what success looks like    |
 | [`docs/PLAN.md`](docs/PLAN.md)                 | The 12 stages, their order, milestones and open decisions |
 | [`docs/STATUS.md`](docs/STATUS.md)             | Where the project is right now and what is next           |
@@ -18,12 +21,14 @@ Offline-first accounting, inventory and field-sales software for Indian distribu
 
 ## Getting started
 
-Requirements: Node.js 24 (see `.nvmrc`) and pnpm 12 (`npm install -g pnpm@12` or `corepack enable`).
+Requirements: git, Node.js 24 (see `.nvmrc`; 22.12 or newer works) and pnpm 12. The setup script checks these, installs pnpm if needed, installs dependencies, turns on the pre-commit hook and runs all checks:
 
 ```bash
-pnpm install
-pnpm check    # lint, typecheck and tests, the same as CI
+bash scripts/setup.sh
+pnpm check    # lint, typecheck and tests: the same as CI and the pre-commit hook
 ```
+
+There is no GitHub remote yet, so the project runs in local mode: the pre-commit hook runs the checks CI would run. See `docs/runbooks/connect-github.md` for connecting a repository later.
 
 ## Working with Claude Code
 
@@ -48,6 +53,9 @@ packages/
   db/           PostgreSQL schema and migrations     (Stage 4)
   sync/         Offline sync protocol                (Stage 6)
   ui/           Shared React components              (Stage 5)
-docs/           Plan, stages, decisions, compliance, integration notes
+docs/           Plan, stages, decisions, compliance, integration notes, runbooks
 fixtures/       Anonymized test data only
+scripts/        setup.sh
+.githooks/      pre-commit hook (runs pnpm check)
+.claude/        Agent rules, skills and permissions
 ```

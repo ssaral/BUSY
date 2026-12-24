@@ -1,0 +1,8 @@
+#!/bin/sh
+# Runs the same checks as CI before every commit, because there is no remote CI yet.
+# Do not bypass this hook. If it fails, fix the problem; see CLAUDE.md.
+echo "pre-commit: running pnpm check (lint, typecheck, tests)"
+if ! pnpm check; then
+  echo "pre-commit: checks failed. Commit stopped. Fix the problem and commit again."
+  exit 1
+fi

@@ -7,14 +7,17 @@
 - **Current stage:** Stage 1, Accounting engine (`docs/stages/STAGE-01-accounting-engine.md`)
 - **Next task:** `S1.02` Quantity and Rate types
 - **Milestone in progress:** M1, engine proven
+- **Git mode:** local (no GitHub remote yet; the pre-commit hook stands in for CI). When the owner provides the repository, follow `docs/runbooks/connect-github.md` and change this to `PR`.
+- **Handoff:** packaged 2026-12-24. If `S0.14` is not ticked, the first session on a new machine must follow `HANDOFF.md` section 5.
 
 ## Blocked or waiting on a human
 
-| Item           | Waiting for                                                                | Blocks               |
-| -------------- | -------------------------------------------------------------------------- | -------------------- |
-| S0.07 to S0.10 | Owner: push to GitHub, protect `main`, decide public/private, product name | Nothing yet          |
-| S0.11          | Owner: find a CA reviewer                                                  | Stage 1 exit (S1.20) |
-| S0.12, S3.02   | Owner: anonymized Tally exports from a pilot distributor                   | Stage 3              |
+| Item           | Waiting for                                                                 | Blocks               |
+| -------------- | --------------------------------------------------------------------------- | -------------------- |
+| S0.07, S0.08   | Owner: provide the GitHub repository (not needed yet), then protect `main`  | Nothing yet          |
+| S0.09, S0.10   | Owner: decide public or private before pushing; choose a product name       | Nothing yet          |
+| S0.11          | Owner: find a CA reviewer                                                   | Stage 1 exit (S1.20) |
+| S0.12, S3.02   | Owner: anonymized Tally exports from a pilot distributor                    | Stage 3              |
 
 ## Sign-offs
 
@@ -25,6 +28,12 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 |      |      |     |       |
 
 ## Log
+
+### 2026-12-24 Handoff package for the owner's server [S0.13]
+
+- Added `HANDOFF.md` (briefing and first-session steps), `scripts/setup.sh`, a pre-commit hook running `pnpm check`, and Claude Code permissions in `.claude/settings.json`.
+- Switched the workflow to local git mode until the owner provides a GitHub repository; added `docs/runbooks/connect-github.md` for that step.
+- Next: first session on the server does `S0.14`, then `S1.02`.
 
 ### 2026-12-11 Stage 0 foundation
 
