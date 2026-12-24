@@ -4,18 +4,18 @@
 
 ## Now
 
-- **Current stage:** Stage 1, Accounting engine (`docs/stages/STAGE-01-accounting-engine.md`), all coding done, waiting for the CA; Stage 2 started at the owner's request
-- **Next task:** `S3.01` XML helpers
+- **Current stage:** Stage 3, Tally translators (`docs/stages/STAGE-03-tally-integration.md`). Stages 1 and 2 are coded and wait for the CA. The owner asked for everything up to the web app (Stage 5) to be built before those reviews
+- **Next task:** `S3.04` Import from Tally
 - **Milestone in progress:** M1, engine proven
-- **Git mode:** local (no GitHub remote yet; the pre-commit hook stands in for CI). When the owner provides the repository, follow `docs/runbooks/connect-github.md` and change this to `PR`.
+- **Git mode:** local branches merged into `main`, then pushed to `https://github.com/ssaral/BUSY` (public). The owner approved this on 2026-12-24. Switch to `PR` mode once `main` is protected (S0.08).
 - **Handoff:** packaged 2026-12-24. If `S0.14` is not ticked, the first session on a new machine must follow `HANDOFF.md` section 5.
 
 ## Blocked or waiting on a human
 
 | Item           | Waiting for                                                                 | Blocks               |
 | -------------- | --------------------------------------------------------------------------- | -------------------- |
-| S0.07, S0.08   | Owner: provide the GitHub repository (not needed yet), then protect `main`  | Nothing yet          |
-| S0.09, S0.10   | Owner: decide public or private before pushing; choose a product name       | Nothing yet          |
+| S0.08          | Owner: protect `main` on GitHub (S0.07, the first push, was done 2026-12-24) | Nothing yet          |
+| S0.09, S0.10   | Owner: confirm the public repository and choose a license; choose a product name | Nothing yet     |
 | S0.11          | Owner: find a CA reviewer                                                   | Stage 1 exit (S1.19b, S1.20) |
 | S0.12, S3.02   | Owner: anonymized Tally exports from a pilot distributor                    | Stage 3              |
 
@@ -28,6 +28,10 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 |      |      |     |       |
 
 ## Log
+
+### 2026-12-24 XML helpers [S3.01]
+
+- UTF-8 and UTF-16, Tally's control characters, and `.LIST` tags. Values stay as text, and document types are refused so entity attacks cannot work.
 
 ### 2026-12-24 Packages for Stages 3 to 5 [scaffold]
 
