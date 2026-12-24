@@ -1,0 +1,404 @@
+{
+  "groups": [
+    {
+      "id": "id-29",
+      "name": "City Customers",
+      "parentId": "id-26",
+      "nature": "Assets",
+      "affectsGrossProfit": false
+    },
+    {
+      "id": "id-30",
+      "name": "Pune Customers",
+      "parentId": "id-29",
+      "nature": "Assets",
+      "affectsGrossProfit": false
+    }
+  ],
+  "ledgers": [
+    {
+      "id": "id-31",
+      "name": "Capital",
+      "groupId": "id-1",
+      "billWise": false,
+      "opening": {
+        "side": "Cr",
+        "amount": 2500000
+      }
+    },
+    {
+      "id": "id-32",
+      "name": "City Bank",
+      "groupId": "id-28",
+      "billWise": false,
+      "opening": {
+        "side": "Dr",
+        "amount": 2000000
+      }
+    },
+    {
+      "id": "id-33",
+      "name": "GST Sales A/c",
+      "groupId": "id-10",
+      "billWise": false
+    },
+    {
+      "id": "id-34",
+      "name": "Output CGST",
+      "groupId": "id-20",
+      "billWise": false,
+      "purpose": {
+        "kind": "tax",
+        "component": "CGST",
+        "direction": "output"
+      }
+    },
+    {
+      "id": "id-35",
+      "name": "Output SGST",
+      "groupId": "id-20",
+      "billWise": false,
+      "purpose": {
+        "kind": "tax",
+        "component": "SGST",
+        "direction": "output"
+      }
+    },
+    {
+      "id": "id-36",
+      "name": "Rent",
+      "groupId": "id-15",
+      "billWise": false
+    },
+    {
+      "id": "id-37",
+      "name": "Made Up Stores",
+      "alias": "MUS",
+      "groupId": "id-30",
+      "billWise": true,
+      "creditDays": 30,
+      "party": {
+        "registrationType": "regular",
+        "stateCode": "27",
+        "gstin": "27AAAAA0000A1Z2"
+      }
+    }
+  ],
+  "units": [
+    {
+      "kind": "simple",
+      "id": "id-38",
+      "name": "Pcs",
+      "formalName": "Pieces",
+      "decimals": 0,
+      "uqc": "PCS"
+    }
+  ],
+  "stockGroups": [
+    {
+      "id": "id-39",
+      "name": "Bath",
+      "parentId": null
+    }
+  ],
+  "godowns": [
+    {
+      "id": "id-40",
+      "name": "Main Location",
+      "parentId": null,
+      "isDefault": true,
+      "thirdParty": false
+    },
+    {
+      "id": "id-41",
+      "name": "North",
+      "parentId": null,
+      "isDefault": false,
+      "thirdParty": false
+    }
+  ],
+  "items": [
+    {
+      "id": "id-42",
+      "name": "Soap & Co 100g",
+      "stockGroupId": "id-39",
+      "baseUnitId": "id-38",
+      "hsn": "3401",
+      "taxRates": [
+        {
+          "from": "2017-07-01",
+          "taxability": "taxable",
+          "rateBp": 1800
+        }
+      ],
+      "tracksBatches": true,
+      "tracksExpiry": false,
+      "valuation": "average",
+      "opening": [
+        {
+          "godownId": "id-40",
+          "batchId": "id-43",
+          "quantity": 100000,
+          "value": 500000
+        }
+      ]
+    }
+  ],
+  "batches": [
+    {
+      "id": "id-43",
+      "itemId": "id-42",
+      "number": "A1",
+      "manufacturedOn": "2026-01-01",
+      "expiresOn": "2028-01-01"
+    }
+  ],
+  "vouchers": [
+    {
+      "type": "sales",
+      "date": "2026-04-05",
+      "partyLedgerId": "id-37",
+      "lines": [
+        {
+          "ledgerId": "id-37",
+          "side": "Dr",
+          "amount": 94400,
+          "bills": [
+            {
+              "kind": "new",
+              "ref": "1",
+              "amount": 94400
+            }
+          ]
+        },
+        {
+          "ledgerId": "id-34",
+          "side": "Cr",
+          "amount": 7200
+        },
+        {
+          "ledgerId": "id-35",
+          "side": "Cr",
+          "amount": 7200
+        },
+        {
+          "ledgerId": "id-33",
+          "side": "Cr",
+          "amount": 80000
+        }
+      ],
+      "invoice": {
+        "input": {
+          "type": "sales",
+          "date": "2026-04-05",
+          "partyLedgerId": "id-37",
+          "tradingLedgerId": "id-33",
+          "items": [
+            {
+              "lineId": "1",
+              "itemId": "id-42",
+              "godownId": "id-40",
+              "batchId": "id-43",
+              "unitId": "id-38",
+              "quantity": 10000,
+              "rate": 800000
+            }
+          ],
+          "bills": [
+            {
+              "kind": "new",
+              "ref": "1",
+              "amount": 94400
+            }
+          ],
+          "billTotal": 94400
+        },
+        "items": [
+          {
+            "lineId": "1",
+            "itemId": "id-42",
+            "godownId": "id-40",
+            "batchId": "id-43",
+            "unitId": "id-38",
+            "quantity": 10000,
+            "rate": 800000,
+            "tax": {
+              "taxability": "taxable",
+              "rateBp": 1800
+            },
+            "hsn": "3401",
+            "baseQuantity": 10000,
+            "taxableValue": 80000,
+            "taxAmounts": {
+              "cgst": 7200,
+              "sgst": 7200,
+              "igst": 0,
+              "cess": 0
+            }
+          }
+        ],
+        "gst": {
+          "lines": [
+            {
+              "cgst": 7200,
+              "sgst": 7200,
+              "igst": 0,
+              "cess": 0
+            }
+          ],
+          "summary": [
+            {
+              "taxability": "taxable",
+              "rateBp": 1800,
+              "taxableValue": 80000,
+              "tax": {
+                "cgst": 7200,
+                "sgst": 7200,
+                "igst": 0,
+                "cess": 0
+              }
+            }
+          ],
+          "taxableValue": 80000,
+          "charged": {
+            "cgst": 7200,
+            "sgst": 7200,
+            "igst": 0,
+            "cess": 0
+          },
+          "reverseCharge": {
+            "cgst": 0,
+            "sgst": 0,
+            "igst": 0,
+            "cess": 0
+          }
+        },
+        "placeOfSupply": "27",
+        "route": "intraState",
+        "roundOff": 0,
+        "total": 94400
+      },
+      "id": "id-44",
+      "companyId": "company",
+      "version": 1,
+      "status": "posted",
+      "number": "1",
+      "made": {
+        "userId": "u",
+        "deviceId": "d",
+        "at": 0
+      }
+    },
+    {
+      "type": "payment",
+      "date": "2026-04-10",
+      "narration": "April rent",
+      "lines": [
+        {
+          "ledgerId": "id-36",
+          "side": "Dr",
+          "amount": 100000
+        },
+        {
+          "ledgerId": "id-32",
+          "side": "Cr",
+          "amount": 100000
+        }
+      ],
+      "id": "id-45",
+      "companyId": "company",
+      "version": 1,
+      "status": "posted",
+      "number": "1",
+      "made": {
+        "userId": "u",
+        "deviceId": "d",
+        "at": 0
+      }
+    },
+    {
+      "type": "receipt",
+      "date": "2026-04-20",
+      "lines": [
+        {
+          "ledgerId": "id-37",
+          "side": "Cr",
+          "amount": 50000,
+          "bills": [
+            {
+              "kind": "against",
+              "ref": "1",
+              "amount": 50000
+            }
+          ]
+        },
+        {
+          "ledgerId": "id-32",
+          "side": "Dr",
+          "amount": 50000
+        }
+      ],
+      "id": "id-46",
+      "companyId": "company",
+      "version": 1,
+      "status": "posted",
+      "number": "1",
+      "made": {
+        "userId": "u",
+        "deviceId": "d",
+        "at": 0
+      }
+    },
+    {
+      "type": "sales",
+      "date": "2026-04-22",
+      "lines": [],
+      "id": "id-48",
+      "companyId": "company",
+      "version": 1,
+      "status": "cancelled",
+      "number": "2",
+      "made": {
+        "userId": "u",
+        "deviceId": "d",
+        "at": 0
+      }
+    }
+  ],
+  "stockVouchers": [
+    {
+      "type": "stockJournal",
+      "date": "2026-04-21",
+      "transfers": [
+        {
+          "lineId": "1",
+          "itemId": "id-42",
+          "batchId": "id-43",
+          "fromGodownId": "id-40",
+          "toGodownId": "id-41",
+          "quantity": 20000
+        }
+      ],
+      "adjustments": [],
+      "id": "id-47",
+      "companyId": "company",
+      "version": 1,
+      "status": "posted",
+      "number": "1",
+      "made": {
+        "userId": "u",
+        "deviceId": "d",
+        "at": 0
+      }
+    }
+  ],
+  "orders": [],
+  "issues": [
+    {
+      "severity": "warning",
+      "code": "OPTIONAL_VOUCHER_SKIPPED",
+      "record": "VOUCHER Payment \"2\" of 20260423",
+      "detail": "Optional vouchers do not affect Tally's books"
+    }
+  ]
+}

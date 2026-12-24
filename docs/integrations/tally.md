@@ -70,6 +70,19 @@ These are commonly reported by integrators but **not yet verified by us**:
 - [ ] **Error responses** for invalid imports (duplicate voucher numbers, unknown ledgers).
 - [ ] **Cancelled and optional vouchers:** how they are flagged.
 
+## What our importer assumes (not yet checked against real files)
+
+Everything here comes from public documentation and general knowledge of the format. S3.03 must confirm it.
+
+- Built-in groups are matched by name. Everything else is matched by `GUID`, then by name when there is none.
+- Custom voucher types are resolved through their `PARENT`.
+- Tally's ledger amounts always win. If our GST or rounding comes out differently, the import says so (`TAX_DIFFERS_FROM_TALLY`) and keeps Tally's figures.
+- A voucher that does not balance or names an unknown ledger is left out and reported. Unusual but harmless ones, such as cash in a journal, come in with a warning.
+- Input or output tax is told apart by the ledger's name ("Input CGST"). Without the word "input" it is treated as output.
+- A ledger with a bad GSTIN is still imported, so its balance is not lost, with a warning.
+
+**Not supported yet:** items measured in compound units ("2 Box 5 Pcs"), foreign currency, payroll, manufacturing journals, rejections in and out, cost centres, and an opening balance on Tally's own `Profit & Loss A/c`. Each is reported when found.
+
 ## How to collect samples (owner)
 
 See `fixtures/README.md`. In short: in TallyPrime, export masters and day book vouchers to XML for a period, and export the trial balance, stock summary and outstanding reports for the same period. Anonymize before committing.

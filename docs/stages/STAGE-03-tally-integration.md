@@ -15,13 +15,13 @@
 - [x] **S3.01** Create `packages/integrations`; choose the XML library (ADR); XML helpers that preserve Tally's tag names and handle its quirks (encoding, empty tags, `.LIST` suffixes)
 - [ ] **S3.02** (human) Provide anonymized TallyPrime exports from at least one real distributor in `fixtures/tally/`: masters, a few months of vouchers, and Tally's own trial balance, stock summary and outstanding reports for the same period (see `fixtures/README.md` for how)
 - [ ] **S3.03** Document the observed XML structures in `docs/integrations/tally.md` from the real samples (field names, sign conventions, GST details, bill allocations, batch allocations)
-- [ ] **S3.04** Import masters: groups, ledgers (with party GST details), units, stock groups, stock items, godowns, batches -> our model; keep Tally's GUID and name for every object
-- [ ] **S3.05** Import vouchers: all Stage 1 and 2 voucher types with ledger lines, item lines, godown and batch allocations, bill allocations, GST details
-- [ ] **S3.06** External ID mapping: a pure data structure linking our UUIDs to Tally GUIDs per company, so re-importing the same data updates rather than duplicates
+- [x] **S3.04** Import masters: groups, ledgers (with party GST details), units, stock groups, stock items, godowns, batches -> our model; keep Tally's GUID and name for every object
+- [x] **S3.05** Import vouchers: all Stage 1 and 2 voucher types with ledger lines, item lines, godown and batch allocations, bill allocations, GST details
+- [x] **S3.06** External ID mapping: a pure data structure linking our UUIDs to Tally GUIDs per company, so re-importing the same data updates rather than duplicates
 - [ ] **S3.07** Export masters in Tally's import format (`Import Data` envelope)
 - [ ] **S3.08** Export vouchers in Tally's import format, including GST, bill-wise and batch details
 - [ ] **S3.09** Golden-file tests: each sample XML has an expected parsed JSON; each export has an expected XML; tests fail on any drift
-- [ ] **S3.10** Reconciliation harness: import a Tally company, compute our trial balance, stock summary and party outstanding, compare with Tally's exported reports, and print a readable diff (which ledger, which item, by how much)
+- [x] **S3.10** Reconciliation harness: import a Tally company, compute our trial balance, stock summary and party outstanding, compare with Tally's exported reports, and print a readable diff (which ledger, which item, by how much)
 - [ ] **S3.11** Tally HTTP client: build request envelopes, post to a configurable host and port (default 9000), parse responses and Tally's error format; tested only against recorded responses in `fixtures/tally/`
 - [ ] **S3.12** (human) Round-trip test on a real TallyPrime installation (Windows): export our data to XML, import into a blank test company in Tally, confirm Tally's trial balance matches ours
 
