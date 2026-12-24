@@ -5,7 +5,7 @@
 ## Now
 
 - **Current stage:** Stage 3, Tally translators (`docs/stages/STAGE-03-tally-integration.md`). Stages 1 and 2 are coded and wait for the CA. The owner asked for everything up to the web app (Stage 5) to be built before those reviews
-- **Next task:** S5.02: the web app
+- **Next task:** Stage 5 review; S5.12 and S5.13 are for the owner
 - **Milestone in progress:** M1, engine proven
 - **Git mode:** local branches merged into `main`, then pushed to `https://github.com/ssaral/BUSY` (public). The owner approved this on 2026-12-24. Switch to `PR` mode once `main` is protected (S0.08).
 - **Handoff:** packaged 2026-12-24. If `S0.14` is not ticked, the first session on a new machine must follow `HANDOFF.md` section 5.
@@ -28,6 +28,14 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 |      |      |     |       |
 
 ## Log
+
+### 2026-12-25 The office web app [S5.02, S5.03, S5.05, S5.06, S5.07, S5.08, S5.09, S5.10, S5.11]
+
+- Every office screen works against the real API: sign-in, companies, masters, all 14 kinds of voucher, 20+ reports with drill-down, Excel and PDF, invoice printing, people, Tally import and export, and the audit trail.
+- Tests drive the whole app by keyboard with the real API and database in one process. One test alters every kind of document without changing anything and checks that nothing changed.
+- Measured in the tests: a key press in a 40 line invoice takes under 50 ms, and a 100,000 row list draws only the rows on screen.
+- NOT checked: no browser is installed here, so nobody has looked at the screens in a real one yet. Please do that first.
+- The items share one branch because the screens depend on each other.
 
 ### 2026-12-25 Shared screen parts [S5.01, S5.04]
 
