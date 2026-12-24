@@ -13,7 +13,7 @@ The names inside the database are **random on purpose**, because this is a stagi
 
 `verify` checks that the stored books are complete and balanced. Use it after a restore (`docs/runbooks/restore.md`).
 
-To start the API: `node --env-file=.env apps/api/src/main.ts`. If someone forgets their password: `node --env-file=.env apps/api/src/reset-password.ts their@email`.
+To start the API: `node --env-file=.env apps/api/src/main.ts`. To start the web app beside it: `pnpm --filter @distro/web dev`, then open http://localhost:5173 and create an account. If someone forgets their password: `node --env-file=.env apps/api/src/reset-password.ts their@email`.
 
 ## Moving to real names
 

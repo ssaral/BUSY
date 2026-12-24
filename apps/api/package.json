@@ -9,6 +9,7 @@
     "./testing": "./src/testing.ts"
   },
   "scripts": {
+    "demo": "node src/demo.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },

@@ -2,7 +2,7 @@
 
 Offline-first accounting, inventory and field-sales software for Indian distributors and wholesalers with multiple godowns and a field sales team, with two-way data exchange with Tally and BUSY.
 
-> Early development. Stage 0 (foundation) is complete; Stage 1 (accounting engine) is next. See `docs/STATUS.md`.
+> Early development. The accounting and stock engine, the Tally translator, the API and the office web app are built and tested, but not yet reviewed by a chartered accountant or tried with real data. Do not keep real books in it. See `docs/STATUS.md`.
 
 **Handing this to Claude Code on a new machine?** Open Claude Code in this folder and say: *"Read HANDOFF.md and follow the first-session steps."*
 
@@ -28,7 +28,7 @@ bash scripts/setup.sh
 pnpm check    # lint, typecheck and tests: the same as CI and the pre-commit hook
 ```
 
-There is no GitHub remote yet, so the project runs in local mode: the pre-commit hook runs the checks CI would run. See `docs/runbooks/connect-github.md` for connecting a repository later.
+To look around the app with made-up data and nothing else to install, run `pnpm demo` and open http://localhost:5173 (sign in as `demo@example.com`, password `a long enough password`). Everything is gone when you stop it. To run it with a real database, see `docs/runbooks/database.md`.
 
 ## Working with Claude Code
 

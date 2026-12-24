@@ -29,6 +29,12 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 
 ## Log
 
+### 2026-12-25 Try it on your own computer
+
+- `pnpm demo` starts the API and web app on your own computer with two months of made-up trade, in memory. Nothing to install, and everything is gone when it stops.
+- It was not started on the build server, because nothing may be hosted there. A test builds the same demo and checks that its books balance.
+- The README and `docs/runbooks/database.md` say how to run it, with or without a real database.
+
 ### 2026-12-25 What a real browser showed
 
 - The built app was driven by keyboard in a headless browser kept outside the project: enter and save an invoice, download its PDF and an Excel report, open the main screens, in light and dark. No page errors. This replaces the "not checked in a browser" note below. Other browsers and real printers are still unchecked.
