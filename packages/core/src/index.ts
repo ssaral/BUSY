@@ -1,6 +1,7 @@
 export * from "./activity.ts";
 export * from "./bills.ts";
 export * from "./books.ts";
+export * from "./cash-book.ts";
 export * from "./company.ts";
 export * from "./dates.ts";
 export * from "./financial-statements.ts";
