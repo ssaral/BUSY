@@ -12,7 +12,7 @@
 
 ## Checklist
 
-- [ ] **S3.01** Create `packages/integrations`; choose the XML library (ADR); XML helpers that preserve Tally's tag names and handle its quirks (encoding, empty tags, `.LIST` suffixes)
+- [x] **S3.01** Create `packages/integrations`; choose the XML library (ADR); XML helpers that preserve Tally's tag names and handle its quirks (encoding, empty tags, `.LIST` suffixes)
 - [ ] **S3.02** (human) Provide anonymized TallyPrime exports from at least one real distributor in `fixtures/tally/`: masters, a few months of vouchers, and Tally's own trial balance, stock summary and outstanding reports for the same period (see `fixtures/README.md` for how)
 - [ ] **S3.03** Document the observed XML structures in `docs/integrations/tally.md` from the real samples (field names, sign conventions, GST details, bill allocations, batch allocations)
 - [ ] **S3.04** Import masters: groups, ledgers (with party GST details), units, stock groups, stock items, godowns, batches -> our model; keep Tally's GUID and name for every object
