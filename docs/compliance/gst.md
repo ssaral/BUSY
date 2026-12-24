@@ -50,6 +50,10 @@ Format: **ID. Rule.** Status. Source. Checked on.
 - **GST-ID-01. GSTIN format:** 15 characters: 2-digit state code, 10-character PAN, entity number, a letter (Z by default), and a check character (Luhn mod 36 over the first 14). Implemented in S1.06. `NEEDS CA REVIEW`: the checksum is a widely confirmed convention (python-stdnum's GSTIN module), not text from the Act. Test with real GSTINs outside git. Checked on 2026-12-24.
 - **GST-ID-02. State codes:** two digits, 01 to 38 and 97, with UTGST in union territories that have no legislature. Implemented in S1.06 from general knowledge. `UNVERIFIED`, `NEEDS CA REVIEW`: confirm the list and the UTGST flags against the GST portal.
 
+### Units
+
+- **GST-UQC-01. Unit quantity codes** used in returns (PCS, KGS, BOX and others). Implemented in S2.01 from general knowledge. `UNVERIFIED`, `NEEDS CA REVIEW`: compare with the list on the GST portal.
+
 ## Other statutory rules
 
 - **MCA-AT-01. Audit trail:** companies' accounting software must record an edit log of every change, with the date, and the feature must not be disabled; logs kept for the statutory retention period. `UNVERIFIED` (believed to be the Companies (Accounts) Rules, 2014, Rule 3(1) proviso, applicable from 1 April 2023). Affects ADR 0004, S4.09, S11.06.

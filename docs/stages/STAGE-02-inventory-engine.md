@@ -14,7 +14,7 @@
 
 ### Masters
 
-- [ ] **S2.01** Units of measure: simple units (Pcs, Kg, Ltr) with decimal places, compound units (Box of 12 Pcs, Case of 24 Pcs), conversion between them; GST UQC code per unit
+- [x] **S2.01** Units of measure: simple units (Pcs, Kg, Ltr) with decimal places, compound units (Box of 12 Pcs, Case of 24 Pcs), conversion between them; GST UQC code per unit
 - [ ] **S2.02** Stock groups and stock categories
 - [ ] **S2.03** Stock items: name, alias, part number, group, base unit and alternate unit, HSN/SAC code, GST rate (with effective-from dates, since rates change), MRP, standard cost and selling price, reorder level and quantity, flags for batch tracking and expiry
 - [ ] **S2.04** Godowns: hierarchy (a godown can contain sub-godowns), one default godown, flag for "third-party stock" (stock held for others, excluded from our valuation)
