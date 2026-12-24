@@ -14,3 +14,4 @@ export * from "./quantity.ts";
 export * from "./result.ts";
 export * from "./voucher.ts";
 export * from "./voucher-balance.ts";
+export * from "./voucher-lifecycle.ts";
