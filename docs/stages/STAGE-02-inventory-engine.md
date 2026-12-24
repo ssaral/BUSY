@@ -29,7 +29,7 @@
 
 ### Pricing and orders
 
-- [ ] **S2.10** Price levels (for example Wholesale, Retail, Distributor) with date-effective price lists per item; party default price level; line discount percentage
+- [x] **S2.10** Price levels (for example Wholesale, Retail, Distributor) with date-effective price lists per item; party default price level; line discount percentage
 - [ ] **S2.11** Sales Orders and Purchase Orders: order lines with quantities; converting an order to delivery note or invoice in full or in part; pending-order quantities per line; order status (open, partly fulfilled, fulfilled, closed short)
 
 ### Valuation and reports
