@@ -5,7 +5,7 @@
 ## Now
 
 - **Current stage:** Stage 1, Accounting engine (`docs/stages/STAGE-01-accounting-engine.md`), all coding done, waiting for the CA; Stage 2 started at the owner's request
-- **Next task:** `S2.06` Item lines on invoices
+- **Next task:** `S2.07` Stock vouchers
 - **Milestone in progress:** M1, engine proven
 - **Git mode:** local (no GitHub remote yet; the pre-commit hook stands in for CI). When the owner provides the repository, follow `docs/runbooks/connect-github.md` and change this to `PR`.
 - **Handoff:** packaged 2026-12-24. If `S0.14` is not ticked, the first session on a new machine must follow `HANDOFF.md` section 5.
@@ -28,6 +28,11 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 |      |      |     |       |
 
 ## Log
+
+### 2026-12-24 Item lines and invoices [S2.06]
+
+- `buildInvoice` turns items into party, sales or purchase, tax, freight and round-off lines; `verifyInvoice` rebuilds and compares, so accounts and stock cannot disagree (R6).
+- CA review needed: reverse charge entries and composition purchases.
 
 ### 2026-12-24 Batches [S2.05]
 
