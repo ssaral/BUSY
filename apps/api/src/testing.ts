@@ -17,7 +17,7 @@ export interface TestApi {
   readonly database: TestDatabase;
   readonly app: FastifyInstance;
   /** A separate browser: its own cookies, its own sign-in. */
-  browser(): { client: Client; fetch: Fetch; cookies(): string };
+  browser(origin?: string): { client: Client; fetch: Fetch; cookies(): string };
   close(): Promise<void>;
 }
 
@@ -37,13 +37,13 @@ export async function startTestApi(over: Partial<AppOptions> = {}): Promise<Test
   return {
     database,
     app,
-    browser() {
+    browser(origin = ORIGIN) {
       let cookie = "";
       const fetch: Fetch = async (url, init) => {
         const response = await app.inject({
           method: init.method as "GET",
           url,
-          headers: { origin: ORIGIN, ...(cookie ? { cookie } : {}), ...init.headers },
+          headers: { origin, ...(cookie ? { cookie } : {}), ...init.headers },
           ...(init.body === undefined ? {} : { payload: init.body }),
         });
         for (const c of response.cookies) cookie = c.value === "" ? "" : `${c.name}=${c.value}`;

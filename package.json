@@ -7,6 +7,7 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "demo": "pnpm --parallel --filter @distro/api --filter @distro/web run demo",
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r run test",
     "lint": "biome check .",
