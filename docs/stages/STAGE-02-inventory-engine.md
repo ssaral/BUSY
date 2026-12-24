@@ -18,7 +18,7 @@
 - [x] **S2.02** Stock groups and stock categories
 - [x] **S2.03** Stock items: name, alias, part number, group, base unit and alternate unit, HSN/SAC code, GST rate (with effective-from dates, since rates change), MRP, standard cost and selling price, reorder level and quantity, flags for batch tracking and expiry
 - [x] **S2.04** Godowns: hierarchy (a godown can contain sub-godowns), one default godown, flag for "third-party stock" (stock held for others, excluded from our valuation)
-- [ ] **S2.05** Batches: batch number, manufacturing date, expiry date, per item; stock is tracked per item + godown + batch
+- [x] **S2.05** Batches: batch number, manufacturing date, expiry date, per item; stock is tracked per item + godown + batch
 
 ### Vouchers with stock
 

@@ -1,4 +1,5 @@
 /** Helpers for tests only. Not exported from the package. */
+import type { Batch } from "./batches.ts";
 import type { Company } from "./company.ts";
 import { type DateOnly, dateOnly } from "./dates.ts";
 import type { Godown } from "./godowns.ts";
@@ -181,3 +182,11 @@ export const testGodowns: ReadonlyMap<string, Godown> = new Map([
   godown("north"),
   godown("held-for-others", { thirdParty: true }),
 ]);
+
+/** Two batches of syrup. S2 was bought later but expires first. */
+export const testBatches: ReadonlyMap<string, Batch> = new Map(
+  [
+    { id: "syrup-s1", itemId: "syrup", number: "S1", expiresOn: dateOnly("2027-12-31") },
+    { id: "syrup-s2", itemId: "syrup", number: "S2", expiresOn: dateOnly("2026-06-30") },
+  ].map((b) => [b.id, b]),
+);
