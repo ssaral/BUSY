@@ -108,6 +108,19 @@ describe("importing a Tally export", () => {
   });
 });
 
+describe("importing into a company that already has masters", () => {
+  it("uses the record with the same name instead of making a second one", () => {
+    const known = [{ kind: "ledger" as const, externalId: "name:rent", id: "our-rent" }];
+    const result = run([masters, vouchers], { known });
+    expect(result.imported.ledgers.get("our-rent")?.name).toBe("Rent");
+    expect(result.externalIds).toContainEqual({
+      kind: "ledger",
+      externalId: "l-6",
+      id: "our-rent",
+    });
+  });
+});
+
 describe("when Tally's data is not what we expect", () => {
   it("keeps Tally's amounts when our tax comes out differently", () => {
     const changed = run([

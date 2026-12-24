@@ -24,7 +24,8 @@ import {
   vouchersOfLedgers,
 } from "./documents.ts";
 import { createTenant, type Tenant } from "./fixture.ts";
-import { loadMasters, updateMaster } from "./masters.ts";
+import { verifyBooks } from "./maintenance.ts";
+import { loadMasters, mastersRevision, updateCompany, updateMaster } from "./masters.ts";
 import { migrate } from "./migrate.ts";
 import { N } from "./names.ts";
 import { findRequest, listAudit, saveRequest } from "./records.ts";
@@ -81,6 +82,16 @@ const tenantTables = [
 describe("migrations", () => {
   it("run once only", async () => {
     expect(await migrate(db.owner)).toEqual([]);
+  });
+
+  it("let the application change a company's settings, and notice an outdated change", async () => {
+    const change = { ...ours.masters.company, tradeName: "New name" };
+    const save = (version: number) =>
+      ours.run((scope) => updateCompany(scope.sql, change, version));
+    const revision = () => ours.run((scope) => mastersRevision(scope));
+    const before = Number(await revision());
+    expect([await save(1), await save(1)]).toEqual([true, false]);
+    expect(await revision()).toBe(before + 1);
   });
 
   it("protect every table with row-level security", async () => {
@@ -402,4 +413,28 @@ describe("accounts", () => {
     expect(await ours.run((s) => findRequest(s.sql, "request-1"))).toEqual(saved);
     expect(await theirs.run((s) => findRequest(s.sql, "request-1"))).toBeUndefined();
   });
+});
+
+describe("checking the books after a restore", () => {
+  it("finds nothing wrong in good books, and says what is wrong in damaged ones", async () => {
+    expect(await verifyBooks(db.owner)).toEqual([]);
+    const damaged = await createTestDatabase();
+    const tenant = await createTenant(damaged, 1);
+    const saved = tenant.documents.filter(isAccounting);
+    await tenant.run((scope) => saveVersions(scope, saved, tenant.masters));
+    const id = saved[0]?.id ?? "";
+    await damaged.owner.query("set session_replication_role = replica");
+    await damaged.owner.query(
+      `update ${S}.${N.ledgerLine} set amount = amount + 1 where document_id = $1 and position = 0`,
+      [id],
+    );
+    await damaged.owner.query(`update ${S}.${N.documentHead} set version = 9 where id = $1`, [id]);
+    await damaged.owner.query(`delete from ${S}.${N.migrations}`);
+    expect(await verifyBooks(damaged.owner)).toEqual([
+      expect.stringContaining("migrations not run"),
+      "1 voucher versions that do not balance",
+      "1 documents whose latest version is not the current one",
+    ]);
+    await damaged.close();
+  }, 30_000);
 });

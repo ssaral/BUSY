@@ -11,6 +11,10 @@ The names inside the database are **random on purpose**, because this is a stagi
 
 `reset` deletes everything and migrates again. It only works on a database on the same machine.
 
+`verify` checks that the stored books are complete and balanced. Use it after a restore (`docs/runbooks/restore.md`).
+
+To start the API: `node --env-file=.env apps/api/src/main.ts`. If someone forgets their password: `node --env-file=.env apps/api/src/reset-password.ts their@email`.
+
 ## Moving to real names
 
 Change `names.ts` before the first migration on the new server, along with the names in `docker-compose.yml` and `.env.example`. Tests use the same file, so `pnpm check` tells you if something was missed. A database that already exists must be renamed with a new migration instead.

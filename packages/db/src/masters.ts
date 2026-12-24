@@ -1,19 +1,11 @@
 /** Companies and their masters, stored as versioned JSON that the engine has already checked. */
 import {
-  type Batch,
-  buildGroupTree,
+  assembleMasters,
   type Company,
-  type Godown,
-  type Group,
-  type Ledger,
-  type Masters,
+  type CompanyMasters,
+  type MasterChange,
+  type MasterRecord,
   nameKey,
-  type PriceEntry,
-  type PriceLevel,
-  type StockCategory,
-  type StockGroup,
-  type StockItem,
-  type Unit,
 } from "@distro/core";
 import { N } from "./names.ts";
 import type { Sql } from "./sql.ts";
@@ -27,46 +19,8 @@ export interface Scope {
   readonly companyId: string;
 }
 
-export interface MasterTypes {
-  group: Group;
-  ledger: Ledger;
-  unit: Unit;
-  stockGroup: StockGroup;
-  stockCategory: StockCategory;
-  item: StockItem;
-  godown: Godown;
-  batch: Batch;
-  priceLevel: PriceLevel;
-  price: PriceEntry;
-}
-export type MasterKind = keyof MasterTypes;
-export const MASTER_KINDS = [
-  "group",
-  "ledger",
-  "unit",
-  "stockGroup",
-  "stockCategory",
-  "item",
-  "godown",
-  "batch",
-  "priceLevel",
-  "price",
-] as const satisfies readonly MasterKind[];
-
-export interface MasterRecord<K extends MasterKind = MasterKind> {
-  readonly kind: K;
-  readonly version: number;
-  readonly data: MasterTypes[K];
-}
-
-/** Everything the engine needs to know about a company. */
-export interface CompanyMasters extends Masters {
-  readonly stockGroups: ReadonlyMap<string, StockGroup>;
-  readonly stockCategories: ReadonlyMap<string, StockCategory>;
-  readonly priceLevels: ReadonlyMap<string, PriceLevel>;
-  readonly prices: ReadonlyMap<string, PriceEntry>;
-  /** Version of each master, for safe altering. */
-  readonly versions: ReadonlyMap<string, number>;
+/** A company's masters, and the revision they were read at. */
+export interface StoredMasters extends CompanyMasters {
   readonly revision: number;
 }
 
@@ -111,7 +65,7 @@ export async function mastersRevision(scope: Scope): Promise<number | undefined>
   return row?.revision;
 }
 
-export async function loadMasters(scope: Scope): Promise<CompanyMasters | undefined> {
+export async function loadMasters(scope: Scope): Promise<StoredMasters | undefined> {
   const [found] = await scope.sql.query<{ company: Company; revision: number }>(
     `select data as company, masters_revision as revision from ${S}.${N.company} where id = $1`,
     [scope.companyId],
@@ -121,52 +75,25 @@ export async function loadMasters(scope: Scope): Promise<CompanyMasters | undefi
     `select kind, version, data from ${S}.${N.master} where company_id = $1 order by kind, name_key, id`,
     [scope.companyId],
   );
-  const versions = new Map<string, number>();
-  const maps = Object.fromEntries(MASTER_KINDS.map((k) => [k, new Map()])) as unknown as {
-    [K in MasterKind]: Map<string, MasterTypes[K]>;
-  };
-  for (const { kind, version, data } of rows) {
-    (maps[kind] as Map<string, unknown>).set(data.id, data);
-    versions.set(data.id, version);
-  }
-  return {
-    company: found.company,
-    revision: found.revision,
-    tree: buildGroupTree(maps.group.values()),
-    ledgers: maps.ledger,
-    units: maps.unit,
-    items: maps.item,
-    godowns: maps.godown,
-    batches: maps.batch,
-    stockGroups: maps.stockGroup,
-    stockCategories: maps.stockCategory,
-    priceLevels: maps.priceLevel,
-    prices: maps.price,
-    versions,
-  };
+  return { ...assembleMasters(found.company, rows), revision: found.revision };
 }
 
 /** Names must be unique within a kind; batch numbers only within their item. */
-function naming(kind: MasterKind, data: MasterTypes[MasterKind]) {
-  if (kind === "batch") {
-    const batch = data as Batch;
-    return { scope: `batch:${batch.itemId}`, key: nameKey(batch.number) };
-  }
+function naming({ kind, data }: MasterChange) {
+  if (kind === "batch") return { scope: `batch:${data.itemId}`, key: nameKey(data.number) };
   return { scope: kind, key: "name" in data ? nameKey(data.name) : null };
 }
 
-const rowsOf = (records: readonly Pick<MasterRecord, "kind" | "data">[]) =>
+const rowsOf = (records: readonly MasterChange[]) =>
   JSON.stringify(
-    records.map(({ kind, data }) => {
-      const { scope, key } = naming(kind, data);
+    records.map((record) => {
+      const { kind, data } = record;
+      const { scope, key } = naming(record);
       return { kind, id: data.id, name_scope: scope, name_key: key, data };
     }),
   );
 
-export async function insertMasters(
-  scope: Scope,
-  records: readonly Pick<MasterRecord, "kind" | "data">[],
-): Promise<void> {
+export async function insertMasters(scope: Scope, records: readonly MasterChange[]): Promise<void> {
   if (records.length === 0) return;
   await scope.sql.query(
     `insert into ${S}.${N.master} (tenant_id, company_id, kind, id, name_scope, name_key, data)
@@ -179,10 +106,10 @@ export async function insertMasters(
 /** Returns false when someone else changed it first. */
 export async function updateMaster(
   scope: Scope,
-  record: Pick<MasterRecord, "kind" | "data">,
+  record: MasterChange,
   expectedVersion: number,
 ): Promise<boolean> {
-  const { scope: nameScope, key } = naming(record.kind, record.data);
+  const { scope: nameScope, key } = naming(record);
   const rows = await scope.sql.query(
     `update ${S}.${N.master} set data = $4::jsonb, name_scope = $5, name_key = $6, version = version + 1, updated_at = now()
      where company_id = $1 and kind = $2 and id = $3 and version = $7 returning id`,

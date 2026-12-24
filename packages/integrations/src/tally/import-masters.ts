@@ -38,7 +38,7 @@ import {
   ZERO,
 } from "@distro/core";
 import { childOf, childrenOf, findAll, textOf, type XmlNode } from "../xml.ts";
-import type { ExternalKind, IdLinker } from "./external-ids.ts";
+import { type ExternalKind, type IdLinker, nameLink } from "./external-ids.ts";
 import type { IssueLog } from "./issues.ts";
 import {
   amount,
@@ -83,7 +83,7 @@ function aliasOf(node: XmlNode): { alias?: string } {
 
 /** The key that identifies a Tally object: its GUID, or its name when there is none. */
 export function externalKey(node: XmlNode): string {
-  return textOf(node, "GUID") ?? node.attributes.REMOTEID ?? `name:${nameKey(masterName(node))}`;
+  return textOf(node, "GUID") ?? node.attributes.REMOTEID ?? nameLink(masterName(node));
 }
 
 /** Finds records by name, as Tally refers to everything by name. */
@@ -133,7 +133,7 @@ function importGroups(root: XmlNode, linker: IdLinker, log: IssueLog): Group[] {
           ? "Assets"
           : "Liabilities";
       const group: Group = {
-        id: linker.idFor("group", externalKey(node)),
+        id: linker.idFor("group", externalKey(node), masterName(node)),
         name,
         ...aliasOf(node),
         parentId: parent?.id ?? null,
@@ -168,7 +168,9 @@ function importTree<N extends TreeNode>(
 ): Map<string, N> {
   const nodes = findAll(root, tag).filter((n) => masterName(n) !== "");
   const idByName = new Map(
-    nodes.map((n) => [nameKey(masterName(n)), linker.idFor(kind, externalKey(n))] as const),
+    nodes.map(
+      (n) => [nameKey(masterName(n)), linker.idFor(kind, externalKey(n), masterName(n))] as const,
+    ),
   );
   const result = new Map<string, N>();
   for (const node of nodes) {
@@ -178,7 +180,7 @@ function importTree<N extends TreeNode>(
     if (parentName !== undefined && parentId === null) {
       log.add("warning", "PARENT_NOT_FOUND", `${tag} "${name}"`, parentName);
     }
-    const id = linker.idFor(kind, externalKey(node));
+    const id = linker.idFor(kind, externalKey(node), masterName(node));
     result.set(id, build(node, { id, name, ...aliasOf(node), parentId }));
   }
   return result;
@@ -323,7 +325,7 @@ function importLedgers(
       const purpose = purposeOf(node, name);
       const bills = isParty ? openingBills(node, company.booksBeginOn) : [];
       const ledger: Ledger = {
-        id: linker.idFor("ledger", externalKey(node)),
+        id: linker.idFor("ledger", externalKey(node), masterName(node)),
         name,
         ...aliasOf(node),
         groupId: group.id,
@@ -352,7 +354,7 @@ function importUnits(root: XmlNode, linker: IdLinker, log: IssueLog): Map<string
     const name = masterName(node);
     const record = `UNIT "${name}"`;
     log.attempt(record, () => {
-      const id = linker.idFor("unit", externalKey(node));
+      const id = linker.idFor("unit", externalKey(node), masterName(node));
       const names = byName(units.values());
       const idOf = (tag: string) => names.get(nameKey(textOf(node, tag) ?? ""))?.id ?? "";
       let unit: Unit;
@@ -442,7 +444,7 @@ function importItems(
         );
         return;
       }
-      const id = linker.idFor("item", externalKey(node));
+      const id = linker.idFor("item", externalKey(node), masterName(node));
       const alternate = units.get(nameKey(reference(node, "ADDITIONALUNITS") ?? ""));
       const whole = (tag: string) => Number(/^\d+/.exec(textOf(node, tag) ?? "1")?.[0] ?? 1);
       const tracksBatches = flag(node, "ISBATCHWISEON");

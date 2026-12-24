@@ -5,7 +5,7 @@
 ## Now
 
 - **Current stage:** Stage 3, Tally translators (`docs/stages/STAGE-03-tally-integration.md`). Stages 1 and 2 are coded and wait for the CA. The owner asked for everything up to the web app (Stage 5) to be built before those reviews
-- **Next task:** `S4.06` Sign-in, roles and API
+- **Next task:** `S5.01` Web app foundations (Stage 5). `S4.12` waits for a server
 - **Milestone in progress:** M1, engine proven
 - **Git mode:** local branches merged into `main`, then pushed to `https://github.com/ssaral/BUSY` (public). The owner approved this on 2026-12-24. Switch to `PR` mode once `main` is protected (S0.08).
 - **Handoff:** packaged 2026-12-24. If `S0.14` is not ticked, the first session on a new machine must follow `HANDOFF.md` section 5.
@@ -28,6 +28,15 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 |      |      |     |       |
 
 ## Log
+
+### 2026-12-24 The API [S4.01, S4.06, S4.07, S4.08, S4.10, S4.11, S4.13]
+
+- Sign-in with server sessions, invitations and five roles (ADR 0014). An invoice is sent as items only; the server works out GST and postings. Every write runs in one transaction and a repeated request is answered without posting twice.
+- 51 API tests cover a month of work, permissions, tenant isolation, forged requests and Tally import and export, through the same typed client the apps use.
+- Migration 0002 adds a right the API tests showed was missing. Tally import now joins masters that have the same name.
+- With 100,000 vouchers the trial balance took 1.4 s and the stock summary 0.7 s on this busy machine. CI repeats this on PostgreSQL 17.
+- S4.12 stays open: ADR 0015 (hosting) needs your approval, and the restore drill needs a server. `verify` in the database commands checks restored books.
+- There is no "forgot password" screen until an SMS or email service is chosen; `reset-password.ts` does it by hand.
 
 ### 2026-12-24 Database [S4.02, S4.03, S4.04, S4.05, S4.09]
 
