@@ -1,16 +1,15 @@
 /** Test data: two organisations, each with the engine's sample company, under real UUIDs. */
-import type { Masters } from "@distro/core";
+import type { MasterChange, Masters } from "@distro/core";
 import { sampleStockDocuments } from "../../core/src/sample-stock.fixture.ts";
 import { testMasters } from "../../core/src/testing.ts";
 import * as accounts from "./accounts.ts";
 import type { AnyDocument } from "./documents.ts";
 import {
-  type CompanyMasters,
   insertCompany,
   insertMasters,
   loadMasters,
-  type MasterRecord,
   type Scope,
+  type StoredMasters,
 } from "./masters.ts";
 import type { Actor } from "./sql.ts";
 import type { TestDatabase } from "./testing.ts";
@@ -49,7 +48,7 @@ export function withUuids<T>(value: T, owner: number): T {
   return swap(value, "") as T;
 }
 
-export const masterRecords = (m: Masters): Pick<MasterRecord, "kind" | "data">[] => [
+export const masterRecords = (m: Masters): MasterChange[] => [
   ...[...m.tree.byId.values()].map((data) => ({ kind: "group" as const, data })),
   ...[...m.ledgers.values()].map((data) => ({ kind: "ledger" as const, data })),
   ...[...m.units.values()].map((data) => ({ kind: "unit" as const, data })),
@@ -61,7 +60,7 @@ export const masterRecords = (m: Masters): Pick<MasterRecord, "kind" | "data">[]
 export interface Tenant {
   readonly actor: Actor;
   readonly companyId: string;
-  readonly masters: CompanyMasters;
+  readonly masters: StoredMasters;
   readonly documents: AnyDocument[];
   /** Runs work inside this tenant's company. */
   run<T>(work: (scope: Scope) => Promise<T>): Promise<T>;

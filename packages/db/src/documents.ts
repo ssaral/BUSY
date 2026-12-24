@@ -12,6 +12,7 @@ import {
   orderValue,
   type Paise,
   type Period,
+  type Quantity,
   type Side,
   type StockDocument,
   type StockMovement,
@@ -260,17 +261,39 @@ export async function documentVersions(scope: Scope, id: string): Promise<AnyDoc
 export async function postedDocuments(
   scope: Scope,
   types: readonly DocumentType[],
-  period?: Partial<Period>,
+  filter: Partial<Period> & { readonly partyLedgerId?: string } = {},
 ): Promise<AnyDocument[]> {
   const rows = await scope.sql.query<VersionRow>(
     `select ${VERSION} from ${S}.${N.documentHead} h
      join ${S}.${N.documentVersion} v on v.company_id = h.company_id and v.document_id = h.id and v.version = h.version
      where h.company_id = $1 and h.status = 'posted' and h.type = any($2::text[])
        and h.date >= coalesce($3::date, '-infinity') and h.date <= coalesce($4::date, 'infinity')
+       and ($5::uuid is null or h.party_id = $5::uuid)
      order by h.date, h.id`,
-    [scope.companyId, types, period?.from ?? null, period?.to ?? null],
+    [scope.companyId, types, filter.from ?? null, filter.to ?? null, filter.partyLedgerId ?? null],
   );
   return rows.map(toDocument);
+}
+
+/** False for documents imported with a number from another system. */
+export async function hasOwnNumber(scope: Scope, id: string): Promise<boolean> {
+  const [row] = await scope.sql.query<{ own: boolean }>(
+    `select own_number as own from ${S}.${N.documentHead} where company_id = $1 and id = $2`,
+    [scope.companyId, id],
+  );
+  return row?.own ?? true;
+}
+
+/** Which of these ids are already stored. */
+export async function existingDocuments(
+  scope: Scope,
+  ids: readonly string[],
+): Promise<Set<string>> {
+  const rows = await scope.sql.query<{ id: string }>(
+    `select id from ${S}.${N.documentHead} where company_id = $1 and id = any($2::uuid[])`,
+    [scope.companyId, ids],
+  );
+  return new Set(rows.map((r) => r.id));
 }
 
 export interface DocumentSummary {
@@ -375,20 +398,51 @@ export async function ledgerActivity(
 /** Stock movements of posted documents, without the opening stock kept on the items. */
 export async function stockMovements(
   scope: Scope,
-  filter: { readonly to?: DateOnly; readonly itemIds?: readonly string[] } = {},
+  filter: {
+    readonly to?: DateOnly;
+    readonly itemIds?: readonly string[];
+    readonly documentId?: string;
+  } = {},
 ): Promise<StockMovement[]> {
-  const rows = await scope.sql.query<Record<string, never>>(
-    `select x.document_id as "documentId", x.line_id as "lineId", x.date, x.item_id as "itemId", x.godown_id as "godownId",
-       x.batch_id as "batchId", x.kind, x.quantity, x.value, x.revalues
+  // One JSON value per item instead of one row per movement: four times faster on 100,000 of them.
+  const groups = await scope.sql.query<{ item_id: string; moves: string }>(
+    `select x.item_id, json_agg(json_build_array(x.document_id, x.line_id, x.date, x.godown_id, x.batch_id, x.kind,
+       x.quantity, x.value, x.revalues))::text as moves
      from ${S}.${N.stockMove} x ${EFFECTIVE}
-     where x.company_id = $1 and x.date <= coalesce($2::date, 'infinity') and ($3::uuid[] is null or x.item_id = any($3::uuid[]))`,
-    [scope.companyId, filter.to ?? null, filter.itemIds ?? null],
+     where x.company_id = $1 and x.date <= coalesce($2::date, 'infinity') and ($3::uuid[] is null or x.item_id = any($3::uuid[]))
+       and ($4::uuid is null or x.document_id = $4::uuid)
+     group by x.item_id`,
+    [scope.companyId, filter.to ?? null, filter.itemIds ?? null, filter.documentId ?? null],
   );
-  for (const row of rows) {
-    for (const key of ["batchId", "value", "revalues"]) if (row[key] === null) delete row[key];
-  }
-  return rows as unknown as StockMovement[];
+  return groups.flatMap(({ item_id: itemId, moves }) =>
+    (JSON.parse(moves) as MovementRow[]).map(
+      ([documentId, lineId, date, godownId, batchId, kind, quantity, value, revalues]) => ({
+        documentId,
+        lineId,
+        date,
+        itemId,
+        godownId,
+        kind,
+        quantity,
+        ...(batchId === null ? {} : { batchId }),
+        ...(value === null ? {} : { value }),
+        ...(revalues === null ? {} : { revalues }),
+      }),
+    ),
+  );
 }
+
+type MovementRow = [
+  documentId: string,
+  lineId: string,
+  date: DateOnly,
+  godownId: string,
+  batchId: string | null,
+  kind: StockMovement["kind"],
+  quantity: Quantity,
+  value: Paise | null,
+  revalues: Quantity | null,
+];
 
 /** Just enough of each voucher to work out bills: party lines with their allocations. */
 export async function billVouchers(

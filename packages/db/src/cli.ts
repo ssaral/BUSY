@@ -1,4 +1,5 @@
-/** Database chores: `migrate`, `create-login` and `reset`. See docs/runbooks/database.md. */
+/** Database chores: `migrate`, `create-login`, `verify` and `reset`. See docs/runbooks/database.md. */
+import { verifyBooks } from "./maintenance.ts";
 import { migrate } from "./migrate.ts";
 import { N } from "./names.ts";
 import { openOwner } from "./postgres.ts";
@@ -30,8 +31,13 @@ try {
     );
     if (row) await owner.sql.query(row.statement);
     console.log("Login created");
+  } else if (command === "verify") {
+    const problems = await verifyBooks(owner.sql);
+    for (const problem of problems) console.error(`Problem: ${problem}`);
+    if (problems.length > 0) process.exitCode = 1;
+    else console.log("The books are complete and balanced");
   } else {
-    throw new Error("Use: migrate, create-login or reset");
+    throw new Error("Use: migrate, create-login, verify or reset");
   }
 } finally {
   await owner.close();

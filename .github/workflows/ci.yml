@@ -39,3 +39,5 @@ jobs:
         run: pnpm --filter @distro/db --filter @distro/api test
         env:
           TEST_DATABASE_URL: postgres://postgres:only-for-ci@localhost:5432/postgres
+          # Reports on a company with 100,000 vouchers must stay under two seconds (S4.13).
+          PERF_VOUCHERS: 100000
