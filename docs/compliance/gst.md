@@ -23,10 +23,10 @@ Format: **ID. Rule.** Status. Source. Checked on.
 
 ### Tax calculation
 
-- **GST-TAX-01. Intra-state supply** attracts CGST + SGST (or UTGST); **inter-state** attracts IGST; decided by place of supply. `UNVERIFIED` (IGST Act place-of-supply sections). Affects S1.12.
-- **GST-TAX-02. Rates are data with effective dates, never hard-coded slabs.** The rate structure was rationalised in September 2025 (mainly 5% and 18%, with a higher rate for specified goods). `UNVERIFIED`: confirm current rates and the status of compensation cess. Affects S2.03.
-- **GST-TAX-03. Rounding** of tax amounts per line and of the invoice total (round-off to the nearest rupee is common practice; tax payable is rounded to the rupee under the Act). `UNVERIFIED`, `NEEDS CA REVIEW`. Affects S1.12.
-- **GST-TAX-04. Reverse charge, exempt, nil-rated, non-GST and composition** treatment. `UNVERIFIED`. Affects S1.12.
+- **GST-TAX-01. Route and place of supply.** Supplier and place of supply in the same state: CGST + SGST (UTGST in some union territories). Different states: IGST. Supplies to or by an SEZ unit are always inter-state. For goods, the place of supply is where delivery to the buyer ends; for "bill to, ship to" it is the buyer's principal place of business; for an unregistered buyer it is the address on the invoice, or the supplier's location if none is recorded. Source: IGST Act 2017, sections 7(1), 7(5)(b), 8(1), 10(1)(a), (b) and (ca), read in the copy on mahagst.gov.in. Checked on 2026-12-24. Implemented in S1.12. `NEEDS CA REVIEW`.
+- **GST-TAX-02. Rates are data with effective dates, never hard-coded slabs.** The structure changed to mainly 5%, 18% and 40% from 22 September 2025. Source: search extracts of gstcouncil.gov.in and PIB material, 2026-12-24. The position of compensation cess and tobacco in 2026 is `UNVERIFIED`. Affects S2.03.
+- **GST-TAX-03. Rounding.** CGST Act section 170 rounds tax payable to the nearest rupee: 50 paise or more goes up, less is ignored. Source: copy on cggst.com, read 2026-12-24. **Our reading, `NEEDS CA REVIEW`:** tax on each invoice line is kept to the paisa, and only the invoice total is rounded to the rupee, with the difference in a round-off ledger. Ask the CA whether tax should instead be computed per rate on the invoice total. Implemented in S1.12.
+- **GST-TAX-04. Reverse charge, exempt and composition.** Under reverse charge the supplier adds no tax and the buyer owes it. Exempt, nil-rated and non-GST lines carry no tax. Composition and unregistered suppliers charge no tax. `UNVERIFIED` (no official source opened yet), `NEEDS CA REVIEW`. Implemented in S1.12.
 
 ### E-invoicing
 
