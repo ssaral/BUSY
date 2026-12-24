@@ -1,0 +1,431 @@
+<ENVELOPE>
+ <HEADER>
+  <TALLYREQUEST>Import Data</TALLYREQUEST>
+ </HEADER>
+ <BODY>
+  <IMPORTDATA>
+   <REQUESTDESC>
+    <REPORTNAME>All Masters</REPORTNAME>
+    <STATICVARIABLES>
+     <SVCURRENTCOMPANY>Sample Distributor Pvt Ltd</SVCURRENTCOMPANY>
+    </STATICVARIABLES>
+   </REQUESTDESC>
+   <REQUESTDATA>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="cash" ACTION="Create">
+      <PARENT>Cash-in-hand</PARENT>
+      <ISBILLWISEON>No</ISBILLWISEON>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>cash</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="bank" ACTION="Create">
+      <PARENT>Bank Accounts</PARENT>
+      <ISBILLWISEON>No</ISBILLWISEON>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>bank</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="capital" ACTION="Create">
+      <PARENT>Capital Account</PARENT>
+      <ISBILLWISEON>No</ISBILLWISEON>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>capital</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="sales" ACTION="Create">
+      <PARENT>Sales Accounts</PARENT>
+      <ISBILLWISEON>No</ISBILLWISEON>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>sales</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="purchase" ACTION="Create">
+      <PARENT>Purchase Accounts</PARENT>
+      <ISBILLWISEON>No</ISBILLWISEON>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>purchase</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="freight" ACTION="Create">
+      <PARENT>Direct Expenses</PARENT>
+      <ISBILLWISEON>No</ISBILLWISEON>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>freight</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="rent" ACTION="Create">
+      <PARENT>Indirect Expenses</PARENT>
+      <ISBILLWISEON>No</ISBILLWISEON>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>rent</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="discount-received" ACTION="Create">
+      <PARENT>Indirect Incomes</PARENT>
+      <ISBILLWISEON>No</ISBILLWISEON>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>discount-received</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="furniture" ACTION="Create">
+      <PARENT>Fixed Assets</PARENT>
+      <ISBILLWISEON>No</ISBILLWISEON>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>furniture</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="customer" ACTION="Create">
+      <PARENT>Sundry Debtors</PARENT>
+      <ISBILLWISEON>Yes</ISBILLWISEON>
+      <BILLCREDITPERIOD>30 Days</BILLCREDITPERIOD>
+      <GSTREGISTRATIONTYPE>Regular</GSTREGISTRATIONTYPE>
+      <LEDSTATENAME>Maharashtra</LEDSTATENAME>
+      <PARTYGSTIN>27AAAAA0000A1Z2</PARTYGSTIN>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>customer</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="customer-ka" ACTION="Create">
+      <PARENT>Sundry Debtors</PARENT>
+      <ISBILLWISEON>Yes</ISBILLWISEON>
+      <BILLCREDITPERIOD>15 Days</BILLCREDITPERIOD>
+      <GSTREGISTRATIONTYPE>Unregistered</GSTREGISTRATIONTYPE>
+      <LEDSTATENAME>Karnataka</LEDSTATENAME>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>customer-ka</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="supplier" ACTION="Create">
+      <PARENT>Sundry Creditors</PARENT>
+      <ISBILLWISEON>Yes</ISBILLWISEON>
+      <BILLCREDITPERIOD>45 Days</BILLCREDITPERIOD>
+      <GSTREGISTRATIONTYPE>Regular</GSTREGISTRATIONTYPE>
+      <LEDSTATENAME>Maharashtra</LEDSTATENAME>
+      <PARTYGSTIN>27AAAAA0000A1Z2</PARTYGSTIN>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>supplier</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="output-cgst" ACTION="Create">
+      <PARENT>Duties &amp; Taxes</PARENT>
+      <ISBILLWISEON>No</ISBILLWISEON>
+      <TAXTYPE>GST</TAXTYPE>
+      <GSTDUTYHEAD>CGST</GSTDUTYHEAD>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>output-cgst</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="output-sgst" ACTION="Create">
+      <PARENT>Duties &amp; Taxes</PARENT>
+      <ISBILLWISEON>No</ISBILLWISEON>
+      <TAXTYPE>GST</TAXTYPE>
+      <GSTDUTYHEAD>SGST/UTGST</GSTDUTYHEAD>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>output-sgst</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="output-igst" ACTION="Create">
+      <PARENT>Duties &amp; Taxes</PARENT>
+      <ISBILLWISEON>No</ISBILLWISEON>
+      <TAXTYPE>GST</TAXTYPE>
+      <GSTDUTYHEAD>IGST</GSTDUTYHEAD>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>output-igst</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="input-cgst" ACTION="Create">
+      <PARENT>Duties &amp; Taxes</PARENT>
+      <ISBILLWISEON>No</ISBILLWISEON>
+      <TAXTYPE>GST</TAXTYPE>
+      <GSTDUTYHEAD>CGST</GSTDUTYHEAD>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>input-cgst</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="input-sgst" ACTION="Create">
+      <PARENT>Duties &amp; Taxes</PARENT>
+      <ISBILLWISEON>No</ISBILLWISEON>
+      <TAXTYPE>GST</TAXTYPE>
+      <GSTDUTYHEAD>SGST/UTGST</GSTDUTYHEAD>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>input-sgst</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="input-igst" ACTION="Create">
+      <PARENT>Duties &amp; Taxes</PARENT>
+      <ISBILLWISEON>No</ISBILLWISEON>
+      <TAXTYPE>GST</TAXTYPE>
+      <GSTDUTYHEAD>IGST</GSTDUTYHEAD>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>input-igst</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <LEDGER NAME="round-off" ACTION="Create">
+      <PARENT>Indirect Expenses</PARENT>
+      <ISBILLWISEON>No</ISBILLWISEON>
+      <ROUNDINGMETHOD>Normal Rounding</ROUNDINGMETHOD>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>round-off</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </LEDGER>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <UNIT NAME="Pcs" ACTION="Create">
+      <NAME>Pcs</NAME>
+      <ISSIMPLEUNIT>Yes</ISSIMPLEUNIT>
+      <GSTREPUOM>PCS</GSTREPUOM>
+      <DECIMALPLACES>0</DECIMALPLACES>
+     </UNIT>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <UNIT NAME="Box" ACTION="Create">
+      <NAME>Box</NAME>
+      <ISSIMPLEUNIT>Yes</ISSIMPLEUNIT>
+      <GSTREPUOM>BOX</GSTREPUOM>
+      <DECIMALPLACES>0</DECIMALPLACES>
+     </UNIT>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <UNIT NAME="Kg" ACTION="Create">
+      <NAME>Kg</NAME>
+      <ISSIMPLEUNIT>Yes</ISSIMPLEUNIT>
+      <GSTREPUOM>KGS</GSTREPUOM>
+      <DECIMALPLACES>3</DECIMALPLACES>
+     </UNIT>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <GODOWN NAME="main" ACTION="Create">
+      <PARENT/>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>main</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </GODOWN>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <GODOWN NAME="north" ACTION="Create">
+      <PARENT/>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>north</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </GODOWN>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <GODOWN NAME="held-for-others" ACTION="Create">
+      <PARENT/>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>held-for-others</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </GODOWN>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <STOCKITEM NAME="soap" ACTION="Create">
+      <PARENT/>
+      <CATEGORY/>
+      <COSTINGMETHOD>Avg. Cost</COSTINGMETHOD>
+      <BASEUNITS>Pcs</BASEUNITS>
+      <ADDITIONALUNITS>Box</ADDITIONALUNITS>
+      <DENOMINATOR>12</DENOMINATOR>
+      <CONVERSION>1</CONVERSION>
+      <ISBATCHWISEON>No</ISBATCHWISEON>
+      <ISPERISHABLEON>No</ISPERISHABLEON>
+      <GSTAPPLICABLE>Applicable</GSTAPPLICABLE>
+      <GSTDETAILS.LIST>
+       <APPLICABLEFROM>20170701</APPLICABLEFROM>
+       <HSNCODE>3401</HSNCODE>
+       <TAXABILITY>Taxable</TAXABILITY>
+       <STATEWISEDETAILS.LIST>
+        <STATENAME>Any</STATENAME>
+        <RATEDETAILS.LIST>
+         <GSTRATEDUTYHEAD>CGST</GSTRATEDUTYHEAD>
+         <GSTRATE>9</GSTRATE>
+        </RATEDETAILS.LIST>
+        <RATEDETAILS.LIST>
+         <GSTRATEDUTYHEAD>SGST/UTGST</GSTRATEDUTYHEAD>
+         <GSTRATE>9</GSTRATE>
+        </RATEDETAILS.LIST>
+        <RATEDETAILS.LIST>
+         <GSTRATEDUTYHEAD>IGST</GSTRATEDUTYHEAD>
+         <GSTRATE>18</GSTRATE>
+        </RATEDETAILS.LIST>
+        <RATEDETAILS.LIST>
+         <GSTRATEDUTYHEAD>Cess</GSTRATEDUTYHEAD>
+         <GSTRATE>0</GSTRATE>
+        </RATEDETAILS.LIST>
+       </STATEWISEDETAILS.LIST>
+      </GSTDETAILS.LIST>
+      <STANDARDPRICELIST.LIST>
+       <DATE>20260401</DATE>
+       <RATE>30.00/Pcs</RATE>
+      </STANDARDPRICELIST.LIST>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>soap</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </STOCKITEM>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <STOCKITEM NAME="rice" ACTION="Create">
+      <PARENT/>
+      <CATEGORY/>
+      <COSTINGMETHOD>FIFO</COSTINGMETHOD>
+      <BASEUNITS>Kg</BASEUNITS>
+      <ISBATCHWISEON>No</ISBATCHWISEON>
+      <ISPERISHABLEON>No</ISPERISHABLEON>
+      <GSTAPPLICABLE>Applicable</GSTAPPLICABLE>
+      <GSTDETAILS.LIST>
+       <APPLICABLEFROM>20170701</APPLICABLEFROM>
+       <HSNCODE>1006</HSNCODE>
+       <TAXABILITY>Exempt</TAXABILITY>
+       <STATEWISEDETAILS.LIST>
+        <STATENAME>Any</STATENAME>
+        <RATEDETAILS.LIST>
+         <GSTRATEDUTYHEAD>CGST</GSTRATEDUTYHEAD>
+         <GSTRATE>0</GSTRATE>
+        </RATEDETAILS.LIST>
+        <RATEDETAILS.LIST>
+         <GSTRATEDUTYHEAD>SGST/UTGST</GSTRATEDUTYHEAD>
+         <GSTRATE>0</GSTRATE>
+        </RATEDETAILS.LIST>
+        <RATEDETAILS.LIST>
+         <GSTRATEDUTYHEAD>IGST</GSTRATEDUTYHEAD>
+         <GSTRATE>0</GSTRATE>
+        </RATEDETAILS.LIST>
+        <RATEDETAILS.LIST>
+         <GSTRATEDUTYHEAD>Cess</GSTRATEDUTYHEAD>
+         <GSTRATE>0</GSTRATE>
+        </RATEDETAILS.LIST>
+       </STATEWISEDETAILS.LIST>
+      </GSTDETAILS.LIST>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>rice</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </STOCKITEM>
+    </TALLYMESSAGE>
+    <TALLYMESSAGE xmlns:UDF="TallyUDF">
+     <STOCKITEM NAME="syrup" ACTION="Create">
+      <PARENT/>
+      <CATEGORY/>
+      <COSTINGMETHOD>Avg. Cost</COSTINGMETHOD>
+      <BASEUNITS>Pcs</BASEUNITS>
+      <ISBATCHWISEON>Yes</ISBATCHWISEON>
+      <ISPERISHABLEON>Yes</ISPERISHABLEON>
+      <GSTAPPLICABLE>Applicable</GSTAPPLICABLE>
+      <GSTDETAILS.LIST>
+       <APPLICABLEFROM>20170701</APPLICABLEFROM>
+       <HSNCODE>300490</HSNCODE>
+       <TAXABILITY>Taxable</TAXABILITY>
+       <STATEWISEDETAILS.LIST>
+        <STATENAME>Any</STATENAME>
+        <RATEDETAILS.LIST>
+         <GSTRATEDUTYHEAD>CGST</GSTRATEDUTYHEAD>
+         <GSTRATE>2.5</GSTRATE>
+        </RATEDETAILS.LIST>
+        <RATEDETAILS.LIST>
+         <GSTRATEDUTYHEAD>SGST/UTGST</GSTRATEDUTYHEAD>
+         <GSTRATE>2.5</GSTRATE>
+        </RATEDETAILS.LIST>
+        <RATEDETAILS.LIST>
+         <GSTRATEDUTYHEAD>IGST</GSTRATEDUTYHEAD>
+         <GSTRATE>5</GSTRATE>
+        </RATEDETAILS.LIST>
+        <RATEDETAILS.LIST>
+         <GSTRATEDUTYHEAD>Cess</GSTRATEDUTYHEAD>
+         <GSTRATE>0</GSTRATE>
+        </RATEDETAILS.LIST>
+       </STATEWISEDETAILS.LIST>
+      </GSTDETAILS.LIST>
+      <LANGUAGENAME.LIST>
+       <NAME.LIST TYPE="String">
+        <NAME>syrup</NAME>
+       </NAME.LIST>
+      </LANGUAGENAME.LIST>
+     </STOCKITEM>
+    </TALLYMESSAGE>
+   </REQUESTDATA>
+  </IMPORTDATA>
+ </BODY>
+</ENVELOPE>

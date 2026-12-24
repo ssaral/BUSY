@@ -5,7 +5,7 @@
 ## Now
 
 - **Current stage:** Stage 3, Tally translators (`docs/stages/STAGE-03-tally-integration.md`). Stages 1 and 2 are coded and wait for the CA. The owner asked for everything up to the web app (Stage 5) to be built before those reviews
-- **Next task:** `S3.07` Export to Tally
+- **Next task:** `S4.02` Database schema
 - **Milestone in progress:** M1, engine proven
 - **Git mode:** local branches merged into `main`, then pushed to `https://github.com/ssaral/BUSY` (public). The owner approved this on 2026-12-24. Switch to `PR` mode once `main` is protected (S0.08).
 - **Handoff:** packaged 2026-12-24. If `S0.14` is not ticked, the first session on a new machine must follow `HANDOFF.md` section 5.
@@ -28,6 +28,11 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 |      |      |     |       |
 
 ## Log
+
+### 2026-12-24 Tally export and client [S3.07, S3.08, S3.09, S3.11]
+
+- The hand-worked stock month survives export and re-import with zero difference. Golden files catch any change in format.
+- The HTTP client was tested with made-up replies only.
 
 ### 2026-12-24 Tally import and reconciliation [S3.04, S3.05, S3.06, S3.10]
 
