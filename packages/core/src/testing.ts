@@ -1,6 +1,6 @@
 /** Helpers for tests only. Not exported from the package. */
 import type { Company } from "./company.ts";
-import { dateOnly } from "./dates.ts";
+import { type DateOnly, dateOnly } from "./dates.ts";
 import {
   buildGroupTree,
   createDefaultGroups,
@@ -9,6 +9,8 @@ import {
 } from "./groups.ts";
 import type { IdGenerator } from "./ids.ts";
 import type { Ledger } from "./ledgers.ts";
+import type { VoucherLine, VoucherType } from "./voucher.ts";
+import type { Voucher } from "./voucher-lifecycle.ts";
 
 /** Predictable IDs: prefix-1, prefix-2 and so on. */
 export function sequentialIds(prefix = "id"): IdGenerator {
@@ -93,3 +95,27 @@ export const testLedgers: ReadonlyMap<string, Ledger> = new Map(
     ledger("round-off", "indirectExpenses", { purpose: { kind: "round-off" } }),
   ].map((l) => [l.id, l]),
 );
+
+const voucherIds = sequentialIds("v");
+
+/** A posted voucher with a fresh ID. Skips validation, so tests can build any shape. */
+export function postedVoucher(
+  type: VoucherType,
+  date: DateOnly,
+  lines: readonly VoucherLine[],
+  over: Partial<Voucher> = {},
+): Voucher {
+  const id = voucherIds.next();
+  return {
+    id,
+    companyId: testCompany.id,
+    version: 1,
+    status: "posted",
+    number: id,
+    made: { userId: "u1", deviceId: "d1", at: 0 },
+    type,
+    date,
+    lines,
+    ...over,
+  };
+}

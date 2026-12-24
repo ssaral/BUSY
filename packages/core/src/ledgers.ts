@@ -1,5 +1,6 @@
 /** Ledgers: every account in the books, including parties and tax accounts. */
 
+import type { DateOnly } from "./dates.ts";
 import { type GroupTree, isUnder } from "./groups.ts";
 import { gstState } from "./gst-states.ts";
 import { type GstinError, isPan, panFromGstin, validateGstin } from "./gstin.ts";
@@ -39,6 +40,15 @@ export interface OpeningBalance {
   readonly amount: Paise;
 }
 
+/** An unpaid bill carried in from earlier books. */
+export interface OpeningBill {
+  readonly ref: string;
+  readonly date: DateOnly;
+  readonly dueDate?: DateOnly;
+  readonly side: Side;
+  readonly amount: Paise;
+}
+
 export interface Ledger {
   readonly id: string;
   readonly name: string;
@@ -46,6 +56,8 @@ export interface Ledger {
   readonly groupId: string;
   /** As of the company's books-beginning date. Left out when zero. */
   readonly opening?: OpeningBalance;
+  /** Bills that make up the opening balance. Any remainder counts as on account. */
+  readonly openingBills?: readonly OpeningBill[];
   /** Track each invoice of this party separately. */
   readonly billWise: boolean;
   readonly creditDays?: number;
