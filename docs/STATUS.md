@@ -4,8 +4,8 @@
 
 ## Now
 
-- **Current stage:** Stage 3, Tally translators (`docs/stages/STAGE-03-tally-integration.md`). Stages 1 and 2 are coded and wait for the CA. The owner asked for everything up to the web app (Stage 5) to be built before those reviews
-- **Next task:** Stage 5 review; S5.12 and S5.13 are for the owner
+- **Current stage:** Stage 5, office web app (`docs/stages/STAGE-05-web-app.md`). Everything an agent can do in Stages 1 to 5 is built. What is left there waits for people: the CA (Stages 1 and 2), real Tally files (Stage 3), hosting (Stage 4), an accountant's session and the pilot (Stage 5). Read `docs/reviews/2026-12-24-build-session.md`
+- **Next task:** for the owner: read the build report, then S5.12 (an accountant's session). For an agent: move imports and heavy reports to worker threads before the pilot (S5.13)
 - **Milestone in progress:** M1, engine proven
 - **Git mode:** local branches merged into `main`, then pushed to `https://github.com/ssaral/BUSY` (public). The owner approved this on 2026-12-24. Switch to `PR` mode once `main` is protected (S0.08).
 - **Handoff:** packaged 2026-12-24. If `S0.14` is not ticked, the first session on a new machine must follow `HANDOFF.md` section 5.
@@ -28,6 +28,14 @@ Record CA reviews, pilot results and real-installation tests here with the date.
 |      |      |     |       |
 
 ## Log
+
+### 2026-12-25 Findings of two independent reviews fixed [S4.05, S4.06, S4.10, S5.06]
+
+- Accounting: 12 problems found, all fixed. Security: 12 found, fixed except three limits listed in the report.
+- Each fix has a test, and the new tests were run against the old code to see them fail.
+- Checks that depend on other records now take turns (ADR 0016), tried at the same moment on a real PostgreSQL server.
+- Pushing to a `try/` branch now runs CI before merging.
+- The owner's report is `docs/reviews/2026-12-24-build-session.md`.
 
 ### 2026-12-25 Try it on your own computer
 
