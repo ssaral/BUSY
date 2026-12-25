@@ -74,3 +74,11 @@ describe("writing XML", () => {
     expect(writeXml(element("A", "x\u0004y"))).toBe("<A>xy</A>");
   });
 });
+
+describe("a very wide file", () => {
+  it("is searched without running out of room", () => {
+    const parsed = parseXml(`<A>${"<B/>".repeat(200_000)}</A>`);
+    if (!parsed.ok) throw new Error("not read");
+    expect(findAll(parsed.value, "B")).toHaveLength(200_000);
+  });
+});

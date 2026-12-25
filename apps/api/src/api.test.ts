@@ -546,7 +546,22 @@ describe("signing in", () => {
       code(client.signIn({ email: address, password: "wrong password" }));
     expect(await wrong("nobody@example.com")).toBe("WRONG_EMAIL_OR_PASSWORD");
     for (let i = 0; i < 5; i++) expect(await wrong(email)).toBe("WRONG_EMAIL_OR_PASSWORD");
-    expect(await code(client.signIn({ email, password: PASSWORD }))).toBe("ACCOUNT_LOCKED");
+    // Locked, so even the right password is refused, with an answer that does not say so.
+    expect(await code(client.signIn({ email, password: PASSWORD }))).toBe(
+      "WRONG_EMAIL_OR_PASSWORD",
+    );
+  });
+
+  it("counts guesses sent all at once", async () => {
+    const { email } = await join("auditor");
+    const { client } = api.browser();
+    const guesses = Array.from({ length: 20 }, () =>
+      code(client.signIn({ email, password: "wrong password" })),
+    );
+    const right = code(client.signIn({ email, password: PASSWORD }));
+    expect(new Set(await Promise.all([...guesses, right]))).toEqual(
+      new Set(["WRONG_EMAIL_OR_PASSWORD"]),
+    );
   });
 
   it("ends when the user signs out, even if the cookie was copied", async () => {

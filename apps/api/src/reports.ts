@@ -50,6 +50,8 @@ import type { ReportName } from "./permissions.ts";
 export interface ReportRequest extends Period {
   readonly ledgerId?: string;
   readonly itemId?: string;
+  /** Outstanding as if this document did not exist, for altering it. */
+  readonly exceptId?: string;
   readonly type?: "salesOrder" | "purchaseOrder" | "deliveryNote" | "receiptNote";
 }
 
@@ -172,12 +174,14 @@ const REPORTS: { readonly [K in ReportName]: Report<K> } = {
   cashBook: moneyBooks(cashBook, true),
   bankBook: moneyBooks(bankBook, false),
   async outstanding({ scope, masters, request }) {
-    const { ledgerId, to } = request;
+    const { ledgerId, exceptId, to } = request;
     const parties = [...masters.ledgers.values()].filter(
       (l) => l.billWise && (ledgerId === undefined || l.id === ledgerId),
     );
-    const vouchers = await billVouchers(scope, to, ledgerId === undefined ? undefined : [ledgerId]);
-    const all = partyOutstanding(parties, vouchers, {
+    const partyIds = parties.map((l) => l.id);
+    const vouchers = await billVouchers(scope, to, partyIds);
+    const counted = vouchers.filter((v) => v.id !== exceptId);
+    const all = partyOutstanding(parties, counted, {
       asOf: to,
       booksBeginOn: masters.company.booksBeginOn,
     });

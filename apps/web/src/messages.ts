@@ -5,8 +5,8 @@ import { type DateOnly, formatDate, formatRupees, type Paise } from "@distro/cor
 const MESSAGES: Readonly<Record<string, string>> = {
   NO_CONNECTION: "Cannot reach the server. Check the network and try again.",
   NOT_SIGNED_IN: "Your session has ended. Sign in again.",
-  WRONG_EMAIL_OR_PASSWORD: "The email or password is wrong.",
-  ACCOUNT_LOCKED: "Too many wrong passwords. Wait 15 minutes and try again.",
+  WRONG_EMAIL_OR_PASSWORD:
+    "The email or password is wrong. After five wrong tries, wait 15 minutes.",
   TOO_MANY_REQUESTS: "Too many tries. Wait a minute.",
   EMAIL_IN_USE: "This email already has an account. Sign in instead.",
   NOT_ALLOWED: "Your role does not allow this.",
@@ -100,6 +100,9 @@ const MESSAGES: Readonly<Record<string, string>> = {
   SOURCE_EXCEEDED: "This is more than the note has left to bill.",
   SOURCE_NOT_FOUND: "The order or note this came from is no longer there.",
   SOURCE_LINE_NOT_FOUND: "The order or note this came from no longer has this item.",
+  NOTE_PLACE_DIFFERS: "The godown and batch must be the ones on the note.",
+  NEEDS_JOURNAL_RIGHT:
+    "Your role can put only cash or bank on this side. Ask an accountant to enter this one.",
   USED_BY_OTHER_DOCUMENTS: "Other documents were made from this one. Change or cancel those first.",
   WRONG_STATUS: "This is already cancelled.",
   FINANCIAL_YEAR_CANNOT_CHANGE:

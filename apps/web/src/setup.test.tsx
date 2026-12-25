@@ -44,7 +44,9 @@ describe("starting out", () => {
     const user = show(running.api.browser().client, "/");
     await user.type(await field("Email"), "owner@example.com");
     await user.type(screen.getByLabelText("Password"), "wrong{Enter}");
-    expect((await screen.findByRole("alert")).textContent).toBe("The email or password is wrong.");
+    expect((await screen.findByRole("alert")).textContent).toMatch(
+      /^The email or password is wrong/,
+    );
   });
 });
 
@@ -65,6 +67,22 @@ describe("masters", () => {
 });
 
 describe("an invitation", () => {
+  it("withdraws an invitation, and shows it in the audit trail", async () => {
+    const user = showBooks(running, "/people");
+    await user.type(await field("Email"), "typo@example.com");
+    await user.click(await screen.findByRole("button", { name: "Make an invitation" }));
+    await screen.findByText("typo@example.com", { selector: "td" });
+    await user.click(screen.getByRole("button", { name: "Withdraw" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Withdraw" })).toBeNull());
+    cleanup();
+    const again = showBooks(running, "/audit");
+    await again.selectOptions(
+      await screen.findByRole("combobox", { name: "Changes to" }),
+      "People, invitations and devices",
+    );
+    expect(await screen.findAllByText("typo@example.com: operator")).toHaveLength(2);
+  });
+
   it("lets a new person in once, and shows them the company", async () => {
     const { token } = await running.client
       .organisation(running.books.org)

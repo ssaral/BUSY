@@ -18,9 +18,13 @@ export interface OrganisationAccess {
   readonly role: Role;
 }
 
-export async function findLogin(sql: Sql, email: string) {
+/**
+ * Finds an account to sign in to, and counts the attempt as failed until `recordLogin` says
+ * otherwise. Five in a row lock the account for a while.
+ */
+export async function beginLogin(sql: Sql, email: string) {
   const [row] = await sql.query<{ id: string; password_hash: string; locked: boolean }>(
-    `select * from ${S}.auth_find($1)`,
+    `select * from ${S}.auth_begin($1)`,
     [email],
   );
   return row && { id: row.id, passwordHash: row.password_hash, locked: row.locked };
@@ -38,9 +42,9 @@ export async function registerUser(
   ]);
 }
 
-/** Counts failures; five in a row lock the account for a while. */
-export async function recordLogin(sql: Sql, userId: string, success: boolean): Promise<void> {
-  await sql.query(`select ${S}.auth_record($1, $2)`, [userId, success]);
+/** The password was right, so earlier failures no longer count. */
+export async function recordLogin(sql: Sql, userId: string): Promise<void> {
+  await sql.query(`select ${S}.auth_record($1, true)`, [userId]);
 }
 
 export async function openSession(
@@ -121,11 +125,40 @@ export async function createInvite(
   tenantId: string,
   invite: { id: string; email: string; role: Role; tokenHash: string; days: number },
 ): Promise<void> {
+  // Only the newest invitation of an address works.
+  await sql.query(
+    `update ${S}.${N.invite} set expires_at = now()
+     where email = lower($1) and accepted_at is null and expires_at > now()`,
+    [invite.email],
+  );
   await sql.query(
     `insert into ${S}.${N.invite} (tenant_id, id, email, role, token_hash, expires_at)
      values ($1, $2, lower($3), $4, $5, now() + make_interval(days => $6))`,
     [tenantId, invite.id, invite.email, invite.role, invite.tokenHash, invite.days],
   );
+}
+
+export interface OpenInvite {
+  readonly id: string;
+  readonly email: string;
+  readonly role: Role;
+}
+
+/** Invitations that could still be accepted. */
+export async function listInvites(sql: Sql): Promise<OpenInvite[]> {
+  return sql.query<OpenInvite>(
+    `select id, email, role from ${S}.${N.invite}
+     where accepted_at is null and expires_at > now() order by created_at`,
+  );
+}
+
+export async function withdrawInvite(sql: Sql, id: string): Promise<boolean> {
+  const rows = await sql.query(
+    `update ${S}.${N.invite} set expires_at = now()
+     where id = $1 and accepted_at is null and expires_at > now() returning id`,
+    [id],
+  );
+  return rows.length === 1;
 }
 
 export interface Device {

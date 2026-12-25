@@ -282,6 +282,37 @@ describe("one document", () => {
     await screen.findByText("Cancelled: Returned at once");
     expect(screen.getAllByText(/^Version/)).toHaveLength(3);
   });
+
+  it("settles the same bills again when a receipt's amount is corrected", async () => {
+    const paid = await latest("receipt");
+    const { customer } = running.books.ids;
+    const owed = async () =>
+      (
+        await running.books.company.report("outstanding", {
+          from: paid.date,
+          to: paid.date,
+          ledgerId: customer,
+          exceptId: paid.id,
+        })
+      )[0]?.bills ?? [];
+    const user = showBooks(running, `/document/${paid.id}/alter`);
+    const amount = await field("Amount, line 1");
+    await user.clear(amount);
+    await user.type(amount, "50");
+    await user.type(await field("Why it changed"), "Miscounted");
+    const [oldest] = await owed();
+    if (oldest) await screen.findByText(new RegExp(`^${oldest.ref} `));
+    await user.keyboard("{Control>}a{/Control}");
+    await screen.findByText(/Version 2.*Miscounted/);
+    const [after] = await running.books.company.document(paid.id);
+    const lines =
+      "lines" in (after ?? {}) ? (after as unknown as { lines: { bills?: object[] }[] }).lines : [];
+    expect(lines.flatMap((l) => l.bills ?? [])).toEqual([
+      oldest
+        ? { kind: "against", ref: oldest.ref, amount: 5_000 }
+        : { kind: "onAccount", amount: 5_000 },
+    ]);
+  });
 });
 
 describe("who sees what", () => {

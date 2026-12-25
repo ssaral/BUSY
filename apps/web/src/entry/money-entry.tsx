@@ -23,6 +23,7 @@ import {
   type MoneyRow,
   prepareMoney,
   type Settling,
+  settlesBills,
 } from "./money-draft.ts";
 import { useDraft } from "./use-draft.ts";
 import { type Altering, useSaving } from "./use-saving.tsx";
@@ -123,14 +124,14 @@ export function MoneyEntry(props: {
 
   const billWise = [
     ...new Set(
-      draft.rows.flatMap((r) =>
-        w.masters.ledgers.get(r.ledgerId ?? "")?.billWise ? [r.ledgerId ?? ""] : [],
-      ),
+      draft.rows.flatMap((r) => (settlesBills(w.masters, r.ledgerId) ? [r.ledgerId ?? ""] : [])),
     ),
   ];
+  // While altering, the bills are shown as they were before this voucher settled them.
+  const except = altering ? { exceptId: altering.document.id } : {};
   const lists = useQueries({
     queries: billWise.map((ledgerId) => ({
-      queryKey: ["figures", "bills", ledgerId, draft.date],
+      queryKey: ["figures", "bills", ledgerId, draft.date, except],
       enabled: draft.date !== undefined,
       queryFn: async () =>
         (
@@ -138,6 +139,7 @@ export function MoneyEntry(props: {
             from: draft.date ?? start,
             to: draft.date ?? start,
             ledgerId,
+            ...except,
           })
         )[0]?.bills ?? [],
     })),

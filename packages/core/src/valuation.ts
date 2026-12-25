@@ -101,15 +101,18 @@ function averageMethod(standard: CostRate | undefined): Method {
 
 /** First in, first out. Goods sold before they arrive are costed at the last known cost. */
 function fifoMethod(standard: CostRate | undefined): Method {
-  let layers: { quantity: number; value: Paise }[] = [];
+  // Used-up layers stay in the list, before `first`, so that a long history stays quick.
+  const layers: { quantity: number; value: Paise }[] = [];
+  let first = 0;
+  let held = 0;
+  let heldValue = ZERO;
   let shortBy = 0;
   let shortValue = ZERO;
   let last = standard;
-  const held = () => layers.reduce((t, l) => t + l.quantity, 0);
   return {
     position: () => ({
-      quantity: quantity(held() - shortBy),
-      value: subtract(sum(layers.map((l) => l.value)), shortValue),
+      quantity: quantity(held - shortBy),
+      value: subtract(heldValue, shortValue),
     }),
     receive(qty, stated) {
       const cost = stated ?? at(last, qty);
@@ -120,6 +123,8 @@ function fifoMethod(standard: CostRate | undefined): Method {
       if (qty > filled) {
         const kept = filled === 0 ? cost : subtract(cost, at(last, filled));
         layers.push({ quantity: qty - filled, value: kept });
+        held += qty - filled;
+        heldValue = add(heldValue, kept);
       }
       return cost;
     },
@@ -127,17 +132,23 @@ function fifoMethod(standard: CostRate | undefined): Method {
       let left: number = qty;
       let cost = ZERO;
       while (left > 0) {
-        const layer = layers[0];
+        const layer = layers[first];
         if (!layer) break;
         const used = Math.min(left, layer.quantity);
         const usedValue =
           used === layer.quantity ? layer.value : multiplyRatio(layer.value, used, layer.quantity);
         cost = add(cost, usedValue);
         left -= used;
-        if (used === layer.quantity) layers = layers.slice(1);
-        else
-          layers[0] = { quantity: layer.quantity - used, value: subtract(layer.value, usedValue) };
+        if (used === layer.quantity) first++;
+        else {
+          layers[first] = {
+            quantity: layer.quantity - used,
+            value: subtract(layer.value, usedValue),
+          };
+        }
       }
+      held -= qty - left;
+      heldValue = subtract(heldValue, cost);
       if (qty > left) last = { quantity: quantity(qty - left), value: cost };
       if (left > 0) {
         const extra = at(last, left);
@@ -148,12 +159,19 @@ function fifoMethod(standard: CostRate | undefined): Method {
       return cost;
     },
     revalue(amount, forQuantity) {
-      const newest = layers.at(-1);
-      if (!newest) return ZERO;
-      const share = shareInStock(amount, forQuantity, held());
-      const change = add(newest.value, share) < 0 ? negate(newest.value) : share;
-      layers = [...layers.slice(0, -1), { ...newest, value: add(newest.value, change) }];
-      return change;
+      const share = shareInStock(amount, forQuantity, held);
+      let left = share;
+      // The goods just received are the newest. What a layer cannot absorb goes to the one before.
+      for (let i = layers.length - 1; i >= first && left !== 0; i--) {
+        const layer = layers[i];
+        if (!layer) break;
+        const change = add(layer.value, left) < 0 ? negate(layer.value) : left;
+        layers[i] = { ...layer, value: add(layer.value, change) };
+        left = subtract(left, change);
+      }
+      const applied = subtract(share, left);
+      heldValue = add(heldValue, applied);
+      return applied;
     },
   };
 }

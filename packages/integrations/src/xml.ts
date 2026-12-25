@@ -125,7 +125,11 @@ export function findAll(node: XmlNode, tag: string): XmlNode[] {
   const waiting: XmlNode[] = [node];
   for (let next = waiting.pop(); next; next = waiting.pop()) {
     if (next.tag === tag) found.push(next);
-    waiting.push(...[...next.children].reverse());
+    // One by one: a very wide file has more children than a call can take as arguments.
+    for (let i = next.children.length - 1; i >= 0; i--) {
+      const child = next.children[i];
+      if (child) waiting.push(child);
+    }
   }
   return found;
 }

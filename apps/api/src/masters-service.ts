@@ -15,6 +15,7 @@ import {
   mastersRevision,
   type Scope,
   type StoredMasters,
+  unitUsed,
   updateMaster,
 } from "@distro/db";
 import { conflict, notFound, refused } from "./errors.ts";
@@ -53,6 +54,15 @@ export async function saveMaster(
   if (errors.length > 0) throw refused(errors);
   const current = masters.versions.get(change.data.id);
   if (current !== version) throw current === undefined ? notFound() : conflict();
+  const before =
+    change.kind === "item" ? masters.items.get(change.data.id)?.alternateUnit : undefined;
+  const after = change.kind === "item" ? change.data.alternateUnit : undefined;
+  const converts = (["unitId", "alternate", "base"] as const).some(
+    (f) => before?.[f] !== after?.[f],
+  );
+  // Past quantities were converted with this, so changing it would change past stock.
+  if (before && converts && (await unitUsed(scope, change.data.id, before.unitId)))
+    throw refused([{ code: "FIELD_CANNOT_CHANGE", field: "alternateUnit" }]);
   const [main, ...others] = mastersToSave(change, masters);
   if (!main) throw notFound();
   if (version === undefined) await insertMasters(scope, [main]);

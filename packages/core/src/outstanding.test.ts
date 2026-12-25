@@ -75,6 +75,22 @@ describe("partyOutstanding", () => {
     expect(result.bills).toMatchObject([{ ref: "LOST", pending: -70, unmatched: true }]);
   });
 
+  it("treats a number used again after its bill was settled as a new bill", () => {
+    const bill = (date: DateOnly, amount: number) =>
+      entry(date, "Cr", [{ kind: "new", ref: "101", amount: p(amount) }]);
+    const paid = entry(d("2026-05-01"), "Dr", [{ kind: "against", ref: "101", amount: p(1_000) }]);
+    const [first, second] = [bill(d("2026-04-10"), 1_000), bill(d("2026-11-01"), 700)];
+    // The second order is what happens when an earlier voucher is entered late.
+    for (const vouchers of [
+      [first, paid, second],
+      [second, first, paid],
+    ]) {
+      expect(outstanding(vouchers).bills).toMatchObject([
+        { ref: "101", date: "2026-11-01", billAmount: -700, pending: -700, overdueDays: 30 },
+      ]);
+    }
+  });
+
   it("starts from opening bills, leaving any unexplained opening amount on account", () => {
     const party: Ledger = {
       ...customer,

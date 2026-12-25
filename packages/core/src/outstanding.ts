@@ -81,7 +81,9 @@ export function partyOutstanding(
     const bill = state.bills.get(allocation.ref);
     const raises = allocation.kind !== "against";
     const dueDate = allocation.kind === "new" ? allocation.dueDate : undefined;
-    if (!bill) {
+    // A number used again after its bill was settled is a new bill, as in a supplier's new year.
+    const reused = bill?.raised === true && bill.pending === 0 && raises;
+    if (!bill || reused) {
       state.bills.set(allocation.ref, {
         date,
         dueDate,
@@ -122,7 +124,10 @@ export function partyOutstanding(
     if (state) state.onAccount = add(state.onAccount, unallocated);
   }
 
-  for (const voucher of effectiveVouchers(vouchers, options)) {
+  const inOrder = effectiveVouchers(vouchers, options).sort((a, b) =>
+    a.date < b.date ? -1 : a.date > b.date ? 1 : 0,
+  );
+  for (const voucher of inOrder) {
     if (voucher.date > options.asOf) continue;
     for (const line of voucher.lines) {
       const sign = line.side === "Dr" ? 1 : -1;

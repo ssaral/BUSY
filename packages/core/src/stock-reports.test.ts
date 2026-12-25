@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dateOnly } from "./dates.ts";
 import type { Masters } from "./masters.ts";
-import { paise } from "./money.ts";
+import { paise, sum } from "./money.ts";
 import { fulfilment, type Order } from "./orders.ts";
 import { rateFromPaise, wholeUnits } from "./quantity.ts";
 import type { StockItem } from "./stock-items.ts";
@@ -88,9 +88,49 @@ describe("stock summary", () => {
       { kind: "sale", quantity: wholeUnits(-25), cost: 125_000 },
     ]);
   });
+
+  it("nets corrections in both directions into one cost", () => {
+    const adjust = (direction: "in" | "out", units: number) => ({
+      lineId: direction,
+      itemId: "soap",
+      godownId: "main",
+      direction,
+      quantity: wholeUnits(units),
+      ...(direction === "in" ? { rate: rateFromPaise(paise(100)) } : {}),
+    });
+    const journal = postedStock({
+      type: "stockJournal",
+      date: d("2026-06-01"),
+      transfers: [],
+      adjustments: [adjust("in", 10), adjust("out", 4)],
+    });
+    const own = valueStock(allMovements([journal], masters), masters);
+    expect(movementAnalysis(own.get("soap"), june)).toEqual([
+      { kind: "adjustment", quantity: wholeUnits(6), cost: 600 },
+    ]);
+  });
 });
 
 describe("where the stock is", () => {
+  it("splits a value that does not divide evenly without losing a paisa", () => {
+    const bought = postedInvoice(
+      {
+        type: "purchase",
+        date: d("2026-06-01"),
+        items: ["main", "north"].map((godownId) =>
+          itemLine("soap", 1, 50, { godownId, lineId: godownId }),
+        ),
+      },
+      masters,
+    );
+    const moved = [...allMovements([bought], masters)];
+    const revalued = moved.map((m) => ({ ...m, value: paise(m.godownId === "main" ? 34 : 67) }));
+    const own = valueStock(revalued, masters);
+    const rows = godownStock(revalued, own, masters, june.to);
+    expect(sum(rows.map((r) => r.value ?? paise(0)))).toBe(101);
+    expect(rows).toHaveLength(2);
+  });
+
   it("splits an item between godowns, with no value for goods held for others", () => {
     const rows = godownStock(movements, valuation, masters, june.to).filter(
       (r) => r.itemId === "soap",

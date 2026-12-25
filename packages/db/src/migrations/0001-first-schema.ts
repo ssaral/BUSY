@@ -7,17 +7,21 @@ import type { Migration } from "../migrate.ts";
 import { N } from "../names.ts";
 
 const S = N.schema;
-const t = (name: Exclude<keyof typeof N, "database" | "schema" | "appRole">) => `${S}.${N[name]}`;
+export const table = (name: Exclude<keyof typeof N, "database" | "schema" | "appRole">) =>
+  `${S}.${N[name]}`;
+const t = table;
 const tenant = `nullif(current_setting('app.tenant_id', true), '')::uuid`;
 const actor = `nullif(current_setting('app.user_id', true), '')::uuid`;
 const device = `nullif(current_setting('app.device_id', true), '')`;
 
 /** Trigger and sign-in functions run as the owner, with a fixed search path so they cannot be hijacked. */
-const fn = (name: string, args: string, returns: string, body: string) => `
+export const databaseFunction = (name: string, args: string, returns: string, body: string) => `
 create function ${S}.${name}(${args}) returns ${returns}
 language plpgsql security definer set search_path = pg_catalog, pg_temp as $fn$
 ${body}
 $fn$`;
+
+const fn = databaseFunction;
 
 const tables = [
   `create table ${t("organisation")} (
