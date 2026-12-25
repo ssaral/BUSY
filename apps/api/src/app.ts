@@ -7,6 +7,7 @@ import {
   type Clock,
   type Company,
   type IdGenerator,
+  isCashOrBank,
   type MadeBy,
   newCompanyMasters,
   validateCompany,
@@ -14,6 +15,7 @@ import {
 import {
   type Actor,
   acceptInvite,
+  beginLogin,
   changePassword,
   closeSession,
   createDevice,
@@ -25,7 +27,6 @@ import {
   documentVersions,
   findDevice,
   findInvite,
-  findLogin,
   findRequest,
   findSession,
   insertCompany,
@@ -34,7 +35,9 @@ import {
   listCompanies,
   listDevices,
   listDocuments,
+  listInvites,
   listMembers,
+  lockCompany,
   openSession,
   type Person,
   RULE_BROKEN,
@@ -49,6 +52,7 @@ import {
   updateCompany,
   updateMember,
   VERSION_CONFLICT,
+  withdrawInvite,
 } from "@distro/db";
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
@@ -111,6 +115,11 @@ function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   throw new ApiError(400, "REQUEST_NOT_VALID", issues);
 }
 
+const hasNul = (value: unknown): boolean =>
+  typeof value === "string"
+    ? value.includes("\0")
+    : typeof value === "object" && value !== null && Object.values(value).some(hasNul);
+
 export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   const { database, clock, ids, webOrigin } = options;
   const cost = options.hashCost ?? DEFAULT_COST;
@@ -121,6 +130,14 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   const app = Fastify({
     logger: options.logger
       ? {
+          serializers: {
+            // Without the query, which may hold a customer's name being searched for.
+            req: (request: FastifyRequest) => ({
+              method: request.method,
+              url: request.url.replace(/\?.*/s, ""),
+              remoteAddress: request.ip,
+            }),
+          },
           redact: [
             "req.headers.cookie",
             "req.headers.authorization",
@@ -156,6 +173,11 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     }
   });
 
+  // The database cannot store this character, and no real text contains it.
+  app.addHook("preHandler", async (request) => {
+    if (hasNul(request.body) || hasNul(request.query)) throw new ApiError(400, "REQUEST_NOT_VALID");
+  });
+
   app.setErrorHandler((error, request, reply) => {
     const send = (status: number, code: string, details?: unknown) =>
       reply.code(status).send({ error: { code, ...(details === undefined ? {} : { details }) } });
@@ -170,7 +192,9 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     const status = (error as { statusCode?: number }).statusCode ?? 500;
     if (status === 429) return send(429, "TOO_MANY_REQUESTS");
     if (status >= 400 && status < 500) return send(status, "REQUEST_NOT_VALID");
-    request.log.error(error);
+    // Not the whole error: the database's own details can repeat what the user entered.
+    const { name, message, stack } = error as Error;
+    request.log.error({ name, message, stack, state });
     return send(500, "SERVER_ERROR");
   });
   app.setNotFoundHandler((_request, reply) =>
@@ -204,11 +228,11 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     return hash;
   };
   const signIn = async (email: string, password: string): Promise<string> => {
-    const login = await plain((sql) => findLogin(sql, email));
+    const login = await plain((sql) => beginLogin(sql, email));
     const matches = await checkPassword(password, login?.passwordHash ?? nobody);
-    if (login?.locked) throw new ApiError(429, "ACCOUNT_LOCKED");
-    if (login) await plain((sql) => recordLogin(sql, login.id, matches));
-    if (!login || !matches) throw new ApiError(401, "WRONG_EMAIL_OR_PASSWORD");
+    // A locked account gives the same answer, or the lock would tell which emails have accounts.
+    if (!login || login.locked || !matches) throw new ApiError(401, "WRONG_EMAIL_OR_PASSWORD");
+    await plain((sql) => recordLogin(sql, login.id));
     return login.id;
   };
 
@@ -363,6 +387,34 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     ),
   );
 
+  app.get("/api/orgs/:org/invites", (request) =>
+    inOrganisation(
+      request,
+      (m) => m.managePeople,
+      (sql) => listInvites(sql),
+    ),
+  );
+
+  app.delete("/api/orgs/:org/invites/:invite", (request) =>
+    inOrganisation(
+      request,
+      (m) => m.managePeople,
+      async (sql) => {
+        if (!(await withdrawInvite(sql, idParam(request, "invite")))) throw notFound();
+        return { ok: true };
+      },
+    ),
+  );
+
+  // Changes to people and devices belong to no company, so they have a trail of their own.
+  app.get("/api/orgs/:org/audit", (request) =>
+    inOrganisation(
+      request,
+      (m) => m.seeAudit,
+      (sql) => listAudit(sql, { companyId: null, ...parse(s.auditQuery, request.query) }),
+    ),
+  );
+
   app.get("/api/orgs/:org/devices", (request) =>
     inOrganisation(
       request,
@@ -504,6 +556,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
       async ({ scope, may }) => {
         const { change, version } = parse(s.saveMaster, request.body);
         if (!may.editMasters.includes(change.kind)) throw forbidden();
+        await lockCompany(scope);
         return saveMaster(scope, await cache.get(scope), change, version);
       },
     ),
@@ -546,6 +599,21 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     ];
     if (!used.every((id) => visible.has(id))) throw refused([{ code: "LEDGER_NOT_FOUND" }]);
   };
+  /**
+   * Money received or paid goes into or out of cash or bank. Anything else on that side is a
+   * journal in disguise, so it needs the right to post journals.
+   */
+  const onlyMoney = async ({ scope, may }: InCompany, { content }: s.DocumentInput) => {
+    if (may.create.includes("journal")) return;
+    if (content.type !== "receipt" && content.type !== "payment") return;
+    const { ledgers, tree } = await cache.get(scope);
+    const moneySide = content.type === "receipt" ? "Dr" : "Cr";
+    const other = content.lines.findIndex((l) => {
+      const ledger = l.side === moneySide ? ledgers.get(l.ledgerId) : undefined;
+      return ledger !== undefined && !isCashOrBank(ledger, tree);
+    });
+    if (other >= 0) throw refused([{ code: "NEEDS_JOURNAL_RIGHT", lineIndex: other }]);
+  };
   const allow = (types: readonly DocumentType[], type: DocumentType) => {
     if (!types.includes(type)) throw forbidden();
   };
@@ -566,6 +634,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
         const { id, input } = parse(s.postDocument, request.body);
         allow(c.may.create, input.content.type);
         await onlyVisibleLedgers(c, input);
+        await onlyMoney(c, input);
         return postNew(c.scope, await cache.get(c.scope), id, input, c.made, c.devicePrefix);
       },
     ),
@@ -581,6 +650,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
         const [current] = await visibleVersions(c, id);
         if (current) allow(c.may.alter, current.type);
         await onlyVisibleLedgers(c, change.input);
+        await onlyMoney(c, change.input);
         return alterDocument(c.scope, await cache.get(c.scope), id, change, c.made);
       },
     ),
@@ -637,6 +707,8 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
       (m) => m.exchangeWithTally,
       async ({ scope, made }) => {
         const { files, dryRun } = parse(s.tallyImport, request.body);
+        // Two imports at once would each think the other's vouchers are new.
+        await lockCompany(scope);
         return importFromTally(scope, await cache.get(scope), files, { ids, made, dryRun });
       },
     ),

@@ -31,12 +31,24 @@ export function People() {
     queryKey: ["devices", organisation.id],
     queryFn: () => people.devices(),
   });
+  const invites = useQuery({
+    queryKey: ["invites", organisation.id],
+    queryFn: () => people.invites(),
+  });
   const refresh = () =>
     Promise.all([
+      queries.invalidateQueries({ queryKey: ["invites"] }),
       queries.invalidateQueries({ queryKey: ["people"] }),
       queries.invalidateQueries({ queryKey: ["devices"] }),
     ]);
-  const invite = useMutation({ mutationFn: () => people.invite({ email: email.trim(), role }) });
+  const invite = useMutation({
+    mutationFn: () => people.invite({ email: email.trim(), role }),
+    onSuccess: refresh,
+  });
+  const withdraw = useMutation({
+    mutationFn: (id: string) => people.withdrawInvite(id),
+    onSuccess: refresh,
+  });
   const change = useMutation({
     mutationFn: (v: { id: string; role: Role; active: boolean }) =>
       people.updateMember(v.id, { role: v.role, active: v.active }),
@@ -46,7 +58,7 @@ export function People() {
     mutationFn: (id: string) => people.revokeDevice(id),
     onSuccess: refresh,
   });
-  const error = invite.error ?? change.error ?? revoke.error;
+  const error = invite.error ?? withdraw.error ?? change.error ?? revoke.error;
   return (
     <Screen title="People and Devices">
       <Problems list={error ? explain(error) : []} />
@@ -112,6 +124,28 @@ export function People() {
           again:
           <p className="token">{`${window.location.origin}/invite#${invite.data.token}`}</p>
         </Notice>
+      ) : null}
+      {invites.data && invites.data.length > 0 ? (
+        <table aria-label="Invitations not used yet">
+          <thead>
+            <tr>
+              <th>Invited</th>
+              <th>Role</th>
+              <th>Invitation</th>
+            </tr>
+          </thead>
+          <tbody>
+            {invites.data.map((i) => (
+              <tr key={i.id}>
+                <td>{i.email}</td>
+                <td>{ROLES.find((r) => r.value === i.role)?.label}</td>
+                <td>
+                  <ActionButton onClick={() => withdraw.mutate(i.id)}>Withdraw</ActionButton>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       ) : null}
       <h2>Devices</h2>
       <Loaded query={devices}>

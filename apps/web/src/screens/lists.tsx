@@ -302,11 +302,21 @@ export function MasterList({
 
 const ACTIONS = { create: "Created", alter: "Altered", cancel: "Cancelled" } as const;
 
+const PEOPLE_NAMES: Readonly<Record<string, string>> = {
+  member: "Person",
+  invite: "Invitation",
+  device: "Device",
+};
+
 export function AuditTrail() {
   const w = useWorkspace();
+  const [about, setAbout] = useState<"company" | "people">("company");
   const query = useInfiniteQuery({
-    queryKey: ["figures", "audit"],
-    queryFn: ({ pageParam }) => w.api.audit(pageParam === undefined ? {} : { before: pageParam }),
+    queryKey: ["figures", "audit", about],
+    queryFn: ({ pageParam }) =>
+      (about === "company" ? w.api : w.people).audit(
+        pageParam === undefined ? {} : { before: pageParam },
+      ),
     initialPageParam: undefined as number | undefined,
     getNextPageParam: (page) => (page.length === 0 ? undefined : page.at(-1)?.position),
   });
@@ -321,7 +331,12 @@ export function AuditTrail() {
     const nameOfUser = (id: string) =>
       people.data?.find((p) => p.id === id)?.name ?? (id === w.user.id ? w.user.name : id);
     const labelOf = (value: unknown): string => {
-      const v = (value ?? {}) as { name?: string; number?: string; legalName?: string };
+      const v = (value ?? {}) as Record<
+        "name" | "number" | "legalName" | "email" | "role" | "id",
+        string | undefined
+      > & { active?: boolean };
+      if (v.role !== undefined)
+        return `${v.email ?? nameOfUser(v.id ?? "")}: ${v.role}${v.active === false ? ", switched off" : ""}`;
       return v.number ?? v.name ?? v.legalName ?? "";
     };
     return {
@@ -334,7 +349,7 @@ export function AuditTrail() {
         const known =
           a.entity in DOCUMENTS
             ? DOCUMENTS[a.entity as DocumentType].name
-            : (MASTER_NAMES[a.entity as MasterKind] ?? a.entity);
+            : (MASTER_NAMES[a.entity as MasterKind] ?? PEOPLE_NAMES[a.entity] ?? a.entity);
         return {
           key: String(a.position),
           cells: [
@@ -354,6 +369,15 @@ export function AuditTrail() {
       <p className="hint">
         Every change is recorded and nothing here can be edited or switched off.
       </p>
+      <SelectField
+        label="Changes to"
+        value={about}
+        onChange={setAbout}
+        options={[
+          { value: "company", label: "This company's records" },
+          { value: "people", label: "People, invitations and devices" },
+        ]}
+      />
       <Loaded query={{ data: table, error: query.error, isPending: query.isPending }}>
         {(t) => (
           <DataTable

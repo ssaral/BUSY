@@ -1,6 +1,7 @@
 /** Runs migrations that have not run yet. Forward only: never edit one after it is merged. */
 import { firstSchema } from "./migrations/0001-first-schema.ts";
 import { companyRevision } from "./migrations/0002-company-revision.ts";
+import { saferPeople } from "./migrations/0003-safer-people.ts";
 import { N } from "./names.ts";
 import type { Sql } from "./sql.ts";
 
@@ -9,7 +10,7 @@ export interface Migration {
   readonly statements: readonly string[];
 }
 
-export const MIGRATIONS: readonly Migration[] = [firstSchema, companyRevision];
+export const MIGRATIONS: readonly Migration[] = [firstSchema, companyRevision, saferPeople];
 
 /** Any fixed number works; it only has to be the same for every process that migrates. */
 const LOCK = 724_511_903;

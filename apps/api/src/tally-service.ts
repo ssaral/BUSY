@@ -34,6 +34,7 @@ import {
 } from "@distro/integrations";
 import { conflict, notFound, refused } from "./errors.ts";
 import { DOCUMENT_TYPES } from "./permissions.ts";
+import { isTooLarge } from "./posting.ts";
 
 /** What we already have, by name, so Tally's "Cash" becomes our "Cash". */
 function linksByName(masters: StoredMasters): ExternalId[] {
@@ -127,17 +128,21 @@ export async function importFromTally(
   const seen = new Set(saved.map((link) => link.id));
   const matched = all.filter((c) => masters.versions.has(c.data.id) && !seen.has(c.data.id));
   const merged = matched.flatMap((change) => mergeWithOurs(change, masters));
+  const documents: AnyDocument[] = [
+    ...vouchers.vouchers,
+    ...vouchers.stockVouchers,
+    ...vouchers.orders,
+  ];
   const clashes = merged.flatMap((c) =>
     checkMasterChange(c, masters)
       .filter((e) => e.code === "FIELD_CANNOT_CHANGE")
       .map((e) => ({ ...e, name: "name" in c.data ? c.data.name : c.data.id })),
   );
   if (clashes.length > 0) throw refused(clashes);
-  const documents: AnyDocument[] = [
-    ...vouchers.vouchers,
-    ...vouchers.stockVouchers,
-    ...vouchers.orders,
-  ];
+  const everything = { ...masters, ...imported };
+  const absurd = documents.filter((d) => isTooLarge(d, everything));
+  if (absurd.length > 0)
+    throw refused(absurd.map((d) => ({ code: "NUMBER_TOO_LARGE", name: d.number ?? d.date })));
   const there = await existingDocuments(
     scope,
     documents.map((d) => d.id),

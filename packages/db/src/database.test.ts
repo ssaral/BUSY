@@ -306,7 +306,13 @@ describe("reports from the database agree with the engine", () => {
   it("for outstanding bills", async () => {
     const parties = [...ours.masters.ledgers.values()].filter((l) => l.billWise);
     const options = { asOf: april.to, booksBeginOn: april.from };
-    const light = await ours.run((s) => billVouchers(s, april.to));
+    const light = await ours.run((s) =>
+      billVouchers(
+        s,
+        april.to,
+        parties.map((l) => l.id),
+      ),
+    );
     expect(partyOutstanding(parties, light, options)).toEqual(
       partyOutstanding(parties, vouchers(), options),
     );
@@ -354,13 +360,14 @@ describe("accounts", () => {
   it("lock after five wrong passwords, and not before", async () => {
     const id = ours.actor.userId;
     const locked = async () =>
-      (await plain((s) => accounts.findLogin(s, "OWNER1@example.com")))?.locked;
-    for (let i = 0; i < 4; i++) await plain((s) => accounts.recordLogin(s, id, false));
-    expect(await locked()).toBe(false);
-    await plain((s) => accounts.recordLogin(s, id, false));
+      (await plain((s) => accounts.beginLogin(s, "OWNER1@example.com")))?.locked;
+    // Every attempt counts as wrong until the password turns out to be right.
+    for (let i = 0; i < 5; i++) expect(await locked()).toBe(false);
     expect(await locked()).toBe(true);
-    await plain((s) => accounts.recordLogin(s, id, true));
-    expect(await locked()).toBe(false);
+    await plain((s) => accounts.recordLogin(s, id));
+    for (let i = 0; i < 4; i++) expect(await locked()).toBe(false);
+    await plain((s) => accounts.recordLogin(s, id));
+    for (let i = 0; i < 5; i++) expect(await locked()).toBe(false);
   });
 
   it("give an invited person access only with the invited email, and only once", async () => {

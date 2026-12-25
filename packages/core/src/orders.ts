@@ -13,7 +13,7 @@ import {
   type SourceLine,
 } from "./item-lines.ts";
 import type { Masters } from "./masters.ts";
-import { divideRoundHalfAwayFromZero, type Paise, sum } from "./money.ts";
+import { divideRoundHalfAwayFromZero, multiplyRatio, type Paise, sum } from "./money.ts";
 import {
   addQuantity,
   type Quantity,
@@ -202,6 +202,20 @@ function convertLines(
       { ...made, source: { documentId, lineId: line.lineId, kind, noteValue: lineValue(made) } },
     ];
   });
+}
+
+/**
+ * What part of a note line cost when it was received, before tax. An invoice for those goods is
+ * compared with this, and any difference corrects the value of the stock.
+ */
+export function noteValueOf(
+  noteLine: ItemLineInput,
+  billed: Pick<ItemLineInput, "itemId" | "unitId" | "quantity">,
+  masters: Pick<Masters, "items">,
+): Paise {
+  const received = baseQuantityOf(noteLine, masters);
+  if (received === 0) return lineValue(noteLine);
+  return multiplyRatio(lineValue(noteLine), baseQuantityOf(billed, masters), received);
 }
 
 /** Rs 120 a box, with 12 pieces to a box, is Rs 10 a piece. */

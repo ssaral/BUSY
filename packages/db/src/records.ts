@@ -73,7 +73,8 @@ export interface AuditEntry {
 export async function listAudit(
   sql: Sql,
   filter: {
-    readonly companyId?: string;
+    /** One company's entries, or null for people, invitations and devices, which have no company. */
+    readonly companyId?: string | null;
     readonly entityId?: string;
     readonly before?: number;
     readonly limit: number;
@@ -83,9 +84,15 @@ export async function listAudit(
     `select position, to_char(at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as at, user_id as "userId",
        device_id as "deviceId", action, entity, entity_id as "entityId", before, after
      from ${S}.${N.audit}
-     where ($1::uuid is null or company_id = $1) and ($2::text is null or entity_id = $2)
+     where ($5 or company_id is not distinct from $1::uuid) and ($2::text is null or entity_id = $2)
        and ($3::bigint is null or position < $3)
      order by position desc limit $4`,
-    [filter.companyId ?? null, filter.entityId ?? null, filter.before ?? null, filter.limit],
+    [
+      filter.companyId ?? null,
+      filter.entityId ?? null,
+      filter.before ?? null,
+      filter.limit,
+      filter.companyId === undefined,
+    ],
   );
 }

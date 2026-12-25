@@ -1,6 +1,7 @@
 /** What a user has typed so far in a document with items, and turning it into a request. */
 import type { AnyDocument, DocumentInput, DocumentType } from "@distro/api";
 import {
+  type BillAllocation,
   buildInvoice,
   type ChargeInput,
   type CompanyMasters,
@@ -56,12 +57,22 @@ export interface ItemRow {
   readonly tax?: LineTax | undefined;
   /** The user typed this price, so it is never replaced by a suggestion. */
   readonly ownPrice?: boolean;
+  /** The same for the discount. */
+  readonly ownDiscount?: boolean;
 }
 export interface ChargeRow {
   readonly key: string;
   readonly ledgerId?: string | undefined;
   readonly amount?: Paise | undefined;
   readonly rateBp?: number | undefined;
+  /** The saved charge's full tax, kept while its rate is not changed. */
+  readonly tax?: LineTax | undefined;
+}
+/** What an altered invoice was saved with that the form has no field for. */
+interface KeptBills {
+  readonly partyLedgerId: string;
+  readonly billRef?: string;
+  readonly bills?: readonly BillAllocation[];
 }
 export interface ItemDraft {
   readonly type: ItemDocumentType;
@@ -77,8 +88,10 @@ export interface ItemDraft {
   readonly reverseCharge: boolean;
   readonly deliveryStateCode: string;
   readonly deliveryAddress: string;
+  readonly deliveredToThirdParty: boolean;
   readonly billTotal: Paise | undefined;
   readonly closedShort: boolean;
+  readonly kept?: KeptBills;
 }
 
 export const emptyRow = (): ItemRow => ({ lineId: ids.next() });
@@ -103,6 +116,7 @@ export function emptyItemDraft(
     reverseCharge: false,
     deliveryStateCode: "",
     deliveryAddress: "",
+    deliveredToThirdParty: false,
     billTotal: undefined,
     closedShort: false,
   };
@@ -134,6 +148,9 @@ export function itemDraftFrom(
   const voucher = document as Voucher;
   if (!isInvoice(voucher)) return undefined;
   const { input } = voucher.invoice;
+  // The name a bill gets by itself follows the reference when that is altered; another name stays.
+  const usual = type === "sales" ? document.number : (document.reference ?? document.number);
+  const named = input.billRef !== undefined && input.billRef !== usual;
   return {
     ...base,
     reference,
@@ -147,11 +164,18 @@ export function itemDraftFrom(
       ledgerId: c.ledgerId,
       amount: c.amount,
       rateBp: c.tax.rateBp,
+      tax: c.tax,
     })),
     reverseCharge: input.reverseCharge ?? false,
     deliveryStateCode: input.deliveryStateCode ?? "",
     deliveryAddress: input.deliveryAddress ?? "",
+    deliveredToThirdParty: input.deliveredToThirdParty ?? false,
     billTotal: input.billTotal,
+    kept: {
+      partyLedgerId: input.partyLedgerId,
+      ...(named ? { billRef: input.billRef } : {}),
+      ...(input.bills ? { bills: input.bills } : {}),
+    },
   };
 }
 
@@ -183,8 +207,10 @@ export function changeRow(
       };
     }
     if ("rate" in change) next = { ...next, ownPrice: change.rate !== undefined };
-    if (!item || next.ownPrice || !next.unitId || !draft.date || "discountBp" in change)
-      return next;
+    if ("discountBp" in change) next = { ...next, ownDiscount: change.discountBp !== undefined };
+    // A price follows from these only, so choosing a godown never replaces what was typed.
+    const reprice = "itemId" in change || "quantity" in change || "unitId" in change;
+    if (!item || next.ownPrice || !next.unitId || !draft.date || !reprice) return next;
     if (!isSelling(draft.type)) {
       return next.rate === undefined &&
         item.standardCost !== undefined &&
@@ -199,9 +225,22 @@ export function changeRow(
       quantity,
       unitId: next.unitId,
     });
-    return price ? { ...next, rate: price.rate, discountBp: price.discountBp || undefined } : next;
+    if (!price) return next;
+    const discountBp = next.ownDiscount ? next.discountBp : price.discountBp || undefined;
+    return { ...next, rate: price.rate, discountBp };
   });
   return { ...draft, rows: rows.at(-1)?.itemId === undefined ? rows : [...rows, emptyRow()] };
+}
+
+/** Bills as they were, with any change of the total put on the last one. */
+function billsForTotal(
+  bills: readonly BillAllocation[],
+  total: Paise,
+): BillAllocation[] | undefined {
+  const last = bills.at(-1);
+  if (!last) return undefined;
+  const amount = (last.amount + total - sum(bills.map((b) => b.amount))) as Paise;
+  return amount > 0 ? [...bills.slice(0, -1), { ...last, amount }] : undefined;
 }
 
 const optional = <K extends string, V>(key: K, value: V | undefined | "") =>
@@ -299,22 +338,30 @@ export function prepareItems(draft: ItemDraft, masters: CompanyMasters): Prepare
       ? {}
       : {
           charges: charges.map(
-            ({ ledgerId = "", amount = 0 as Paise, rateBp = 0 }): ChargeInput => ({
+            ({ ledgerId = "", amount = 0 as Paise, rateBp = 0, tax }): ChargeInput => ({
               ledgerId,
               amount,
-              tax: { taxability: rateBp > 0 ? "taxable" : "exempt", rateBp },
+              tax:
+                tax?.rateBp === rateBp
+                  ? tax
+                  : { taxability: rateBp > 0 ? "taxable" : "exempt", rateBp },
             }),
           ),
         }),
     ...(draft.reverseCharge ? { reverseCharge: true } : {}),
     ...optional("deliveryStateCode", draft.deliveryStateCode),
     ...optional("deliveryAddress", draft.deliveryAddress.trim()),
+    ...(draft.deliveredToThirdParty ? { deliveredToThirdParty: true } : {}),
     ...optional("billTotal", draft.billTotal),
   };
+  const kept = draft.kept?.partyLedgerId === partyLedgerId ? draft.kept : undefined;
   // The server does this again with the real number; here it shows the totals.
   const built = buildInvoice({ ...content, billRef: "new" }, masters);
   if (!built.ok) return { problems: [...new Set(built.error.map(explainReason))], goods };
-  return { input: { form: "invoice", content }, problems, invoice: built.value.invoice, goods };
+  const { invoice } = built.value;
+  const bills = kept?.bills && billsForTotal(kept.bills, invoice.total);
+  const saved = { ...content, ...optional("billRef", kept?.billRef), ...optional("bills", bills) };
+  return { input: { form: "invoice", content: saved }, problems, invoice, goods };
 }
 
 /** The GST rate an item has on the document's date, for showing beside it. */

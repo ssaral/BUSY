@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { dateOnly } from "./dates.ts";
 import { paise } from "./money.ts";
@@ -92,6 +93,39 @@ describe.each<ValuationMethod>(["average", "fifo"])("negative stock with %s", (m
     expect(run(method, [move(1, 10, 1_000), move(2, -4), correction]).at(-1)).toEqual([
       120, 6, 720,
     ]);
+  });
+});
+
+describe("first in, first out, for any history", () => {
+  it("carries a price correction on to older stock when the newest cannot absorb it", () => {
+    const correction = move(3, 0, -500, "revaluation", { revalues: wholeUnits(11) });
+    const entries = run("fifo", [move(1, 100, 10_000), move(2, 1, 100), correction, move(4, -101)]);
+    expect(entries[2]).toEqual([-500, 101, 9_600]);
+    expect(entries[3]).toEqual([9_600, 0, 0]);
+  });
+
+  it("never loses or makes a paisa", () => {
+    const step = fc.record({
+      units: fc.integer({ min: -30, max: 30 }).filter((u) => u !== 0),
+      value: fc.integer({ min: 0, max: 50_000 }),
+    });
+    fc.assert(
+      fc.property(fc.array(step, { minLength: 1, maxLength: 40 }), (steps) => {
+        const moves = steps.map((s) =>
+          s.units > 0 ? move(1, s.units, s.value) : move(1, s.units),
+        );
+        let before = { quantity: 0, value: 0 };
+        for (const entry of valueItem(item("fifo"), moves).entries) {
+          const { quantity, value } = entry.after;
+          expect(quantity).toBe(before.quantity + entry.movement.quantity);
+          // With stock on both sides of the move, the value changes by exactly its cost.
+          if (before.quantity >= 0 && quantity >= 0)
+            expect(value).toBe(before.value + Math.sign(entry.movement.quantity) * entry.cost);
+          if (quantity === 0) expect(value).toBe(0);
+          before = { quantity, value };
+        }
+      }),
+    );
   });
 });
 

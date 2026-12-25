@@ -144,6 +144,10 @@ export function changeMoneyRow(
   return { ...draft, rows: [...changed, { ...emptyMoneyRow(balancing.side), ...balancing }] };
 }
 
+/** Whether amounts of this ledger are matched to bills in this company. */
+export const settlesBills = (masters: CompanyMasters, ledgerId: string | undefined): boolean =>
+  masters.company.features.billWise && masters.ledgers.get(ledgerId ?? "")?.billWise === true;
+
 /** The bills a line settles, worked out from how the user wants to settle them. */
 export function billsFor(row: MoneyRow, open: readonly OutstandingBill[]): BillAllocation[] {
   const amount = row.amount ?? (0 as Paise);
@@ -186,7 +190,7 @@ export function prepareMoney(
   });
   const lines = rows.map((row): VoucherLine => {
     const { side, ledgerId = "", amount = 0 as Paise } = row;
-    const billWise = masters.ledgers.get(ledgerId)?.billWise === true;
+    const billWise = settlesBills(masters, ledgerId);
     return {
       ledgerId,
       side,

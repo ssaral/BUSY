@@ -14,6 +14,7 @@ import {
   isUnder,
   type Ledger,
   type LedgerPurpose,
+  type Named,
   type Nature,
   nameKey,
   negate,
@@ -111,6 +112,7 @@ function importGroups(root: XmlNode, linker: IdLinker, log: IssueLog): Group[] {
     const parentId = standard.parent === null ? null : (idByKey.get(standard.parent) ?? null);
     byGroupName.set(nameKey(group.name), { ...group, id, parentId });
   }
+  const names = nameIndex(byGroupName.values());
   let waiting = findAll(root, "GROUP").filter((g) => !byGroupName.has(nameKey(masterName(g))));
   // Parents may come after their children, so go round until nothing more can be placed.
   while (waiting.length > 0) {
@@ -140,9 +142,11 @@ function importGroups(root: XmlNode, linker: IdLinker, log: IssueLog): Group[] {
         nature: parent?.nature ?? own,
         affectsGrossProfit: parent?.affectsGrossProfit ?? flag(node, "AFFECTSGROSSPROFIT"),
       };
-      const checked = validateGroup(group, byGroupName.values());
-      if (checked.ok) byGroupName.set(nameKey(name), group);
-      else log.add("error", "GROUP_REJECTED", `GROUP "${name}"`, describe(checked.error));
+      const checked = validateGroup(group, [...names.alike(group), ...(parent ? [parent] : [])]);
+      if (checked.ok) {
+        byGroupName.set(nameKey(name), group);
+        names.add(group);
+      } else log.add("error", "GROUP_REJECTED", `GROUP "${name}"`, describe(checked.error));
     }
     if (later.length === waiting.length) {
       for (const node of later) {
@@ -257,6 +261,23 @@ function partyDetails(node: XmlNode, company: Company, name: string, log: IssueL
   };
 }
 
+/**
+ * Remembers records by name and alias. Checking a new one only against those that share a name
+ * keeps the import of a large company quick.
+ */
+function nameIndex<T extends Named>(records: Iterable<T> = []) {
+  const byKey = new Map<string, Set<T>>();
+  const keysOf = (r: Named) => [r.name, r.alias ?? ""].map(nameKey).filter((k) => k !== "");
+  const add = (record: T) => {
+    for (const key of keysOf(record)) byKey.set(key, (byKey.get(key) ?? new Set()).add(record));
+  };
+  for (const record of records) add(record);
+  return {
+    add,
+    alike: (record: Named): T[] => keysOf(record).flatMap((key) => [...(byKey.get(key) ?? [])]),
+  };
+}
+
 const TAX_HEADS: readonly (readonly [RegExp, TaxComponent])[] = [
   [/^(cgst|central tax)$/i, "CGST"],
   [/^(sgst|utgst|sgst\/utgst|state tax|state cess)$/i, "SGST"],
@@ -300,6 +321,7 @@ function importLedgers(
   log: IssueLog,
 ): Map<string, Ledger> {
   const groups = byName(tree.byId.values());
+  const names = nameIndex<Ledger>();
   const ledgers = new Map<string, Ledger>();
   for (const node of findAll(root, "LEDGER")) {
     const name = masterName(node);
@@ -337,10 +359,11 @@ function importLedgers(
         ...(purpose ? { purpose } : {}),
         ...(isParty ? { party: partyDetails(node, company, name, log) } : {}),
       };
-      const checked = validateLedger(ledger, tree, ledgers.values());
+      const checked = validateLedger(ledger, tree, names.alike(ledger));
       // The ledger is kept even with a bad GSTIN, or its balances would vanish from the books.
       if (!checked.ok) log.add("warning", "LEDGER_NEEDS_FIXING", record, describe(checked.error));
       ledgers.set(ledger.id, ledger);
+      names.add(ledger);
     });
   }
   return ledgers;
@@ -348,6 +371,7 @@ function importLedgers(
 
 function importUnits(root: XmlNode, linker: IdLinker, log: IssueLog): Map<string, Unit> {
   const units = new Map<string, Unit>();
+  const names = new Map<string, Unit>();
   const nodes = findAll(root, "UNIT").filter((n) => masterName(n) !== "");
   const isCompound = (n: XmlNode) => textOf(n, "ADDITIONALUNITS") !== undefined;
   for (const node of [...nodes.filter((n) => !isCompound(n)), ...nodes.filter(isCompound)]) {
@@ -355,7 +379,6 @@ function importUnits(root: XmlNode, linker: IdLinker, log: IssueLog): Map<string
     const record = `UNIT "${name}"`;
     log.attempt(record, () => {
       const id = linker.idFor("unit", externalKey(node), masterName(node));
-      const names = byName(units.values());
       const idOf = (tag: string) => names.get(nameKey(textOf(node, tag) ?? ""))?.id ?? "";
       let unit: Unit;
       if (isCompound(node)) {
@@ -381,8 +404,10 @@ function importUnits(root: XmlNode, linker: IdLinker, log: IssueLog): Map<string
         };
       }
       const checked = validateUnit(unit, units);
-      if (checked.ok) units.set(id, unit);
-      else log.add("error", "UNIT_REJECTED", record, describe(checked.error));
+      if (checked.ok) {
+        units.set(id, unit);
+        names.set(nameKey(name), unit);
+      } else log.add("error", "UNIT_REJECTED", record, describe(checked.error));
     });
   }
   return units;
@@ -430,6 +455,7 @@ function importItems(
   const categories = byName(masters.stockCategories.values());
   const godowns = byName(masters.godowns.values());
   const items = new Map<string, StockItem>();
+  const names = nameIndex<StockItem>();
   for (const node of findAll(root, "STOCKITEM")) {
     const name = masterName(node);
     const record = `STOCKITEM "${name}"`;
@@ -514,11 +540,15 @@ function importItems(
         ...(standardCost === undefined ? {} : { standardCost }),
         ...(opening.length > 0 ? { opening } : {}),
       };
-      const checked = validateStockItem(item, { ...masters, items });
+      const checked = validateStockItem(item, {
+        ...masters,
+        items: new Map(names.alike(item).map((i) => [i.id, i])),
+      });
       if (!checked.ok && rates.length > 0) {
         log.add("warning", "ITEM_NEEDS_FIXING", record, describe(checked.error));
       }
       items.set(id, item);
+      names.add(item);
     });
   }
   return items;

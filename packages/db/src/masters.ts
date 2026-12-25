@@ -56,6 +56,22 @@ export async function updateCompany(
   return rows.length === 1;
 }
 
+/** Makes changes that are checked against the company's other records take turns. */
+export async function lockCompany(scope: Scope): Promise<void> {
+  await scope.sql.query(`select 1 from ${S}.${N.company} where id = $1 for no key update`, [
+    scope.companyId,
+  ]);
+}
+
+/** Makes documents that use up the same party's orders and notes take turns. */
+export async function lockParties(scope: Scope, ledgerIds: readonly string[]): Promise<void> {
+  await scope.sql.query(
+    `select 1 from ${S}.${N.master} where company_id = $1 and kind = 'ledger' and id = any($2::uuid[])
+     order by id for no key update`,
+    [scope.companyId, ledgerIds],
+  );
+}
+
 /** Changes whenever the company's settings or any master changes. Undefined if there is no such company. */
 export async function mastersRevision(scope: Scope): Promise<number | undefined> {
   const [row] = await scope.sql.query<{ revision: number }>(

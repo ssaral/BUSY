@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # Push to a try/ branch to test on a real PostgreSQL server before merging.
+    branches: [main, "try/**"]
   pull_request:
 
 concurrency:

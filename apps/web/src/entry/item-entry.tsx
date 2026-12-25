@@ -305,7 +305,11 @@ export function ItemEntry(props: {
   const [more, setMore] = useState(
     () =>
       initial !== undefined &&
-      (initial.charges.length > 0 || initial.reverseCharge || initial.deliveryStateCode !== ""),
+      (initial.charges.length > 0 ||
+        initial.reverseCharge ||
+        initial.deliveredToThirdParty ||
+        initial.deliveryAddress !== "" ||
+        initial.deliveryStateCode !== ""),
   );
   const [creating, setCreating] = useState<MasterRequest>();
   // A new form each time one is saved, so nothing of the last voucher stays behind.
@@ -494,13 +498,20 @@ export function ItemEntry(props: {
                 ...GST_STATES.map((s) => ({ value: s.code, label: `${s.name} (${s.code})` })),
               ]}
             />
-            {draft.deliveryStateCode === "" ? null : (
+            {draft.deliveryStateCode === "" && draft.deliveryAddress === "" ? null : (
               <TextField
                 label="Delivery address"
                 value={draft.deliveryAddress}
                 onChange={(deliveryAddress) => set({ deliveryAddress })}
                 maxLength={1000}
                 lines={2}
+              />
+            )}
+            {draft.deliveryStateCode === "" && !draft.deliveredToThirdParty ? null : (
+              <CheckField
+                label="Goods go to someone else, on the buyer's instruction"
+                value={draft.deliveredToThirdParty}
+                onChange={(deliveredToThirdParty) => set({ deliveredToThirdParty })}
               />
             )}
             {selling ? null : (

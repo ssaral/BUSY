@@ -4,7 +4,7 @@ import { addDays, type DateOnly, isWithin, type Period } from "./dates.ts";
 import { ancestorIds } from "./hierarchy.ts";
 import type { StockPlace } from "./item-lines.ts";
 import type { InventoryMasters, Masters } from "./masters.ts";
-import { add, multiplyRatio, type Paise, subtract, ZERO } from "./money.ts";
+import { add, multiplyRatio, negate, type Paise, subtract, ZERO } from "./money.ts";
 import { type Fulfilment, type Order, orderStatus, pendingLines } from "./orders.ts";
 import {
   addQuantity,
@@ -101,12 +101,17 @@ export function godownStock(
   masters: InventoryMasters,
   asOf: DateOnly,
 ): GodownStockRow[] {
+  const shared = new Map<string, StockPosition>();
   return stockBalances(movements, asOf).map((balance) => {
     if (masters.godowns.get(balance.godownId)?.thirdParty) return balance;
     const total = positionOn(valuation.get(balance.itemId), asOf);
-    const value =
-      total.quantity === 0 ? ZERO : multiplyRatio(total.value, balance.quantity, total.quantity);
-    return { ...balance, value };
+    if (total.quantity === 0) return { ...balance, value: ZERO };
+    // Rounding the running total, not each row, makes the rows add up to the item's value.
+    const before = shared.get(balance.itemId) ?? NO_POSITION;
+    const upTo = addQuantity(before.quantity, balance.quantity);
+    const valueUpTo = multiplyRatio(total.value, upTo, total.quantity);
+    shared.set(balance.itemId, { quantity: upTo, value: valueUpTo });
+    return { ...balance, value: subtract(valueUpTo, before.value) };
   });
 }
 
@@ -153,6 +158,7 @@ export interface MovementTotal {
   readonly kind: MovementKind;
   /** Signed: positive in, negative out. */
   readonly quantity: Quantity;
+  /** Cost of the net quantity, in the direction it moved. */
   readonly cost: Paise;
 }
 
@@ -169,10 +175,10 @@ export function movementAnalysis(
     totals.set(kind, {
       kind,
       quantity: addQuantity(known?.quantity ?? ZERO_QUANTITY, movement.quantity),
-      cost: add(known?.cost ?? ZERO, cost),
+      cost: add(known?.cost ?? ZERO, movement.quantity < 0 ? negate(cost) : cost),
     });
   }
-  return [...totals.values()];
+  return [...totals.values()].map((t) => (t.quantity < 0 ? { ...t, cost: negate(t.cost) } : t));
 }
 
 export interface PendingOrderLine {

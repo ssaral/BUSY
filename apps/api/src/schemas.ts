@@ -256,7 +256,13 @@ const itemLine = z.strictObject({
   discountBp: basisPoints.exactOptional(),
   tax: lineTax.exactOptional(),
   source: z
-    .strictObject({ documentId: id, lineId, kind: z.enum(["order", "note"]) })
+    .strictObject({
+      documentId: id,
+      lineId,
+      kind: z.enum(["order", "note"]),
+      // Offered with a pending note. The server works it out again and ignores what is sent.
+      noteValue: paise.exactOptional(),
+    })
     .exactOptional(),
 }) satisfies z.ZodType<ItemLineInput>;
 
@@ -415,6 +421,7 @@ export const reportQuery = z.strictObject({
   to: date,
   ledgerId: id.exactOptional(),
   itemId: id.exactOptional(),
+  exceptId: id.exactOptional(),
   type: z.enum(["salesOrder", "purchaseOrder", "deliveryNote", "receiptNote"]).exactOptional(),
 });
 export const auditQuery = z.strictObject({

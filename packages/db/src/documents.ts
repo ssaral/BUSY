@@ -1,5 +1,6 @@
 /** Vouchers, stock vouchers and orders: all stored the same way, as permanent versions (ADR 0004). */
 import {
+  type BillAllocation,
   type DateOnly,
   type DocumentState,
   financialYearStart,
@@ -20,6 +21,7 @@ import {
   signedAmount,
   sum,
   type Voucher,
+  type VoucherLine,
   yearStartOf,
 } from "@distro/core";
 import type { Scope } from "./masters.ts";
@@ -444,15 +446,19 @@ type MovementRow = [
   revalues: Quantity | null,
 ];
 
-/** Just enough of each voucher to work out bills: party lines with their allocations. */
+/**
+ * Just enough of each voucher to work out bills: the lines of these parties with their
+ * allocations. A line saved without bills counts as on account, so bills always add up to the
+ * ledger's balance.
+ */
 export async function billVouchers(
   scope: Scope,
   to: DateOnly,
-  ledgerIds?: readonly string[],
+  ledgerIds: readonly string[],
 ): Promise<Voucher[]> {
+  if (ledgerIds.length === 0) return [];
   const rows = await scope.sql.query<{
     id: string;
-    line_no: number;
     date: DateOnly;
     ledger_id: string;
     kind: "new" | "against" | "advance" | "onAccount";
@@ -460,35 +466,52 @@ export async function billVouchers(
     due_date: DateOnly | null;
     amount: number;
   }>(
-    `select x.document_id as id, x.line_no, x.date, x.ledger_id, x.kind, x.ref, x.due_date, x.amount
-     from ${S}.${N.billLine} x ${EFFECTIVE}
-     where x.company_id = $1 and x.date <= $2::date and ($3::uuid[] is null or x.ledger_id = any($3::uuid[]))
-     order by x.date, x.document_id, x.position`,
-    [scope.companyId, to, ledgerIds ?? null],
+    `select * from (
+       select x.document_id as id, x.date, x.ledger_id, x.kind, x.ref, x.due_date, x.amount, x.position
+       from ${S}.${N.billLine} x ${EFFECTIVE}
+       where x.company_id = $1 and x.date <= $2::date and x.ledger_id = any($3::uuid[])
+       union all
+       select x.document_id, x.date, x.ledger_id, 'onAccount', null, null, x.amount, x.position
+       from ${S}.${N.ledgerLine} x ${EFFECTIVE}
+       where x.company_id = $1 and x.date <= $2::date and x.ledger_id = any($3::uuid[])
+         and not exists (select 1 from ${S}.${N.billLine} b where b.company_id = x.company_id
+           and b.document_id = x.document_id and b.version = x.version and b.line_no = x.position)
+     ) lines order by date, id, position`,
+    [scope.companyId, to, ledgerIds],
   );
-  return rows.map((r) => {
-    const side: Side = r.amount > 0 ? "Dr" : "Cr";
+  const linesOf = new Map<string, { date: DateOnly; lines: VoucherLine[] }>();
+  for (const r of rows) {
     const amount = Math.abs(r.amount) as Paise;
+    const due = r.due_date === null ? {} : { dueDate: r.due_date };
     const bill =
       r.kind === "onAccount"
         ? { kind: r.kind, amount }
-        : {
-            kind: r.kind,
-            ref: r.ref ?? "",
-            amount,
-            ...(r.due_date === null ? {} : { dueDate: r.due_date }),
-          };
-    return {
-      id: r.id,
-      companyId: scope.companyId,
-      version: 1,
-      status: "posted",
-      made: { userId: "", deviceId: "", at: 0 },
-      type: "journal",
-      date: r.date,
-      lines: [{ ledgerId: r.ledger_id, side, amount, bills: [bill] }],
-    } as Voucher;
-  });
+        : { kind: r.kind, ref: r.ref ?? "", amount, ...due };
+    const side: Side = r.amount > 0 ? "Dr" : "Cr";
+    const known = linesOf.get(r.id) ?? { date: r.date, lines: [] };
+    known.lines.push({ ledgerId: r.ledger_id, side, amount, bills: [bill as BillAllocation] });
+    linesOf.set(r.id, known);
+  }
+  return [...linesOf].map(([id, { date, lines }]) => ({
+    id,
+    companyId: scope.companyId,
+    version: 1,
+    status: "posted",
+    made: { userId: "", deviceId: "", at: 0 },
+    type: "journal",
+    date,
+    lines,
+  }));
+}
+
+/** Whether any document ever measured this item in this unit. */
+export async function unitUsed(scope: Scope, itemId: string, unitId: string): Promise<boolean> {
+  const rows = await scope.sql.query(
+    `select 1 from ${S}.${N.documentVersion} where company_id = $1
+     and position($2 in content::text) > 0 and position($3 in content::text) > 0 limit 1`,
+    [scope.companyId, itemId, unitId],
+  );
+  return rows.length > 0;
 }
 
 /** Vouchers that touch any of the given ledgers up to a date, for statements and cash books. */

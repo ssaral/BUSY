@@ -11,9 +11,11 @@ import {
   type ItemLineInput,
   type LifecycleError,
   type MadeBy,
+  movementsOf,
   type NoteContent,
   negativeStock,
   nextVoucherNumber,
+  noteValueOf,
   type OrderContent,
   openingMovements,
   paise,
@@ -31,8 +33,11 @@ import {
   type AnyDocument,
   billVouchers,
   type DocumentType,
+  documentTotal,
   documentVersions,
   hasOwnNumber,
+  isAccounting,
+  lockParties,
   postedDocuments,
   type Scope,
   type StoredMasters,
@@ -80,17 +85,33 @@ type Content = VoucherContent | StockVoucherContent | OrderContent;
 const itemsOf = (content: object): readonly ItemLineInput[] =>
   "items" in content ? (content.items as readonly ItemLineInput[]) : [];
 
-/** Checks that goods billed or delivered from an earlier document really are on it. */
-async function checkSources(
+/** One thousand crore rupees: far above a real voucher, and thousands of them still add up exactly. */
+const LARGEST_TOTAL = 1_000_000_000_000;
+
+/** One absurd voucher would otherwise make every report fail for everyone. */
+export function isTooLarge(document: AnyDocument, masters: StoredMasters): boolean {
+  if (documentTotal(document) > LARGEST_TOTAL) return true;
+  if (isAccounting(document)) return false;
+  if (!("transfers" in document || "counts" in document || "items" in document)) return false;
+  const values = movementsOf(document as StockDocument, masters).map((m) => m.value ?? 0);
+  return values.reduce((total: number, v) => total + Math.abs(v), 0) > LARGEST_TOTAL;
+}
+
+/**
+ * Checks that goods billed or delivered from an earlier document really are on it, and returns
+ * the content with what the goods cost on a receipt note, which a client is not trusted to say.
+ */
+async function checkSources<C extends object>(
   scope: Scope,
   masters: StoredMasters,
   id: string,
-  content: object,
-): Promise<void> {
+  content: C,
+): Promise<C> {
   const items = itemsOf(content);
   const wanted = new Set(items.flatMap((l) => (l.source ? [l.source.documentId] : [])));
-  if (wanted.size === 0) return;
+  if (wanted.size === 0) return content;
   const partyLedgerId = (content as { partyLedgerId: string }).partyLedgerId;
+  await lockParties(scope, [partyLedgerId]);
   const notes = new Map<string, NoteContent & AnyDocument>();
   for (const sourceId of wanted) {
     const [source] = await documentVersions(scope, sourceId);
@@ -129,6 +150,19 @@ async function checkSources(
     masters,
   );
   if (exceeded.length > 0) throw refused(exceeded);
+  const checked = items.map((line, itemIndex): ItemLineInput => {
+    if (!line.source) return line;
+    const { noteValue: _untrusted, ...source } = line.source;
+    const note = source.kind === "note" ? notes.get(source.documentId) : undefined;
+    const received = note?.items.find((l) => l.lineId === source.lineId);
+    if (!note || !received) return { ...line, source };
+    // The note moved these goods, so an invoice naming another place would describe other stock.
+    if (received.godownId !== line.godownId || received.batchId !== line.batchId)
+      throw refused([{ code: "NOTE_PLACE_DIFFERS", itemIndex }]);
+    if (note.type !== "receiptNote") return { ...line, source };
+    return { ...line, source: { ...source, noteValue: noteValueOf(received, line, masters) } };
+  });
+  return { ...content, items: checked };
 }
 
 /** Validates the input with the engine and returns what will be stored. */
@@ -139,8 +173,7 @@ async function toContent(
   document: { readonly id: string; readonly number: string },
 ): Promise<Content> {
   if (input.form === "invoice") {
-    const { content } = input;
-    await checkSources(scope, masters, document.id, content);
+    const content = await checkSources(scope, masters, document.id, input.content);
     // A sale is known to the customer by its own number, a purchase by the supplier's.
     const billRef =
       content.billRef ??
@@ -172,8 +205,7 @@ async function toContent(
       counts: counts.map((c) => ({ ...c, booked: stockAt(before, c, rest.date) })),
     };
   } else {
-    content = input.content;
-    await checkSources(scope, masters, document.id, content);
+    content = await checkSources(scope, masters, document.id, input.content);
   }
   const checked = validateStockVoucher(content, masters);
   if (!checked.ok) throw refused(checked.error);
@@ -249,6 +281,7 @@ export async function postNew(
   const content = await toContent(scope, masters, input, { id, number });
   const draft = createDraft(content, { id, companyId: scope.companyId }, made);
   const document = lifecycle(post(draft, number)) as AnyDocument;
+  if (isTooLarge(document, masters)) throw refused([{ code: "NUMBER_TOO_LARGE" }]);
   await saveVersions(scope, [document], masters);
   return { document, warnings: await warningsFor(scope, masters, document) };
 }
@@ -258,6 +291,14 @@ async function latest(scope: Scope, id: string): Promise<AnyDocument> {
   if (!document) throw notFound();
   return document;
 }
+
+/** The same text for the same data. The database does not keep the order of an object's fields. */
+const canonical = (value: unknown): string =>
+  JSON.stringify(value, (_key, v) =>
+    v !== null && typeof v === "object" && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : v,
+  );
 
 const goodsOf = (content: object) => [
   "partyLedgerId" in content ? content.partyLedgerId : undefined,
@@ -274,6 +315,7 @@ async function refuseIfUsed(
     return;
   if (!("partyLedgerId" in current) || current.partyLedgerId === undefined) return;
   const { partyLedgerId } = current;
+  await lockParties(scope, [partyLedgerId]);
   const using = await postedDocuments(scope, ["sales", "purchase", "deliveryNote", "receiptNote"], {
     partyLedgerId,
   });
@@ -294,8 +336,7 @@ export async function alterDocument(
   if (current.version !== change.version) throw conflict();
   if (change.input.content.type !== current.type) throw refused([{ code: "TYPE_CANNOT_CHANGE" }]);
   // Closing an order short or fixing its narration is fine; changing goods already supplied is not.
-  const before = JSON.stringify(goodsOf(current));
-  if (JSON.stringify(goodsOf(change.input.content)) !== before)
+  if (canonical(goodsOf(change.input.content)) !== canonical(goodsOf(current)))
     await refuseIfUsed(scope, current, masters);
   const content = await toContent(scope, masters, change.input, {
     id,
@@ -304,6 +345,7 @@ export async function alterDocument(
   const document = lifecycle(
     alter(current, content, made, change.version, change.reason),
   ) as AnyDocument;
+  if (isTooLarge(document, masters)) throw refused([{ code: "NUMBER_TOO_LARGE" }]);
   // Numbers from Tally may repeat, so they keep their own rule when altered.
   await saveVersions(scope, [document], masters, { ownNumbers: await hasOwnNumber(scope, id) });
   return { document, warnings: await warningsFor(scope, masters, document) };

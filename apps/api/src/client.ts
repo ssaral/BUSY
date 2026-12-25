@@ -8,6 +8,7 @@ import type {
   DocumentSummary,
   DocumentType,
   Member,
+  OpenInvite,
   OrganisationAccess,
   Person,
   Role,
@@ -129,6 +130,9 @@ export function createClient(fetch: Fetch, base = "") {
         members: () => get<Member[]>(`${path}/members`),
         updateMember: (id: string, v: { role: Role; active: boolean }) =>
           call<unknown>("PUT", `${path}/members/${id}`, v),
+        invites: () => get<OpenInvite[]>(`${path}/invites`),
+        withdrawInvite: (id: string) => call<unknown>("DELETE", `${path}/invites/${id}`),
+        audit: (v: { before?: number }) => get<AuditEntry[]>(`${path}/audit${queryOf(v)}`),
         invite: (v: { email: string; role: Role }) =>
           call<{ token: string; days: number }>("POST", `${path}/invites`, v),
         devices: () => get<Device[]>(`${path}/devices`),
